@@ -56,12 +56,17 @@ Update this file after every meaningful implementation change.
   context files restructured, new `context/security.md` (OWASP review of
   the live site and `npm audit`), `/start-session` and `/end-session`
   skills, `scripts/check-context.mjs` (`npm run context:check`). No app
-  code changed.
+  code changed. Committed and pushed as `80bcc44`.
 
 ## In Progress
 
-- Nothing half-done. The template adoption (2026-12-10) is not committed
-  yet.
+- Nothing half-done, nothing owed by the owner.
+- `npm run lint` fails (pre-existing, not from this session): 3 React
+  Compiler `set-state-in-effect` errors (`components/footer-section.tsx`,
+  `components/navbar.tsx`, `hooks/use-theme-toggle.ts`) and 7 unused-import
+  warnings (`app/[locale]/page.tsx`, `components/hero-section.tsx`,
+  `components/services-section.tsx`). Fix as a cleanup unit (Next Up 8) so
+  lint can gate the next units.
 
 ## Next Up
 
@@ -91,7 +96,8 @@ Update this file after every meaningful implementation change.
 7. **Accessibility pass** (`ui-context.md` → Accessibility): `<main>` and a
    skip link on every page, reduced-motion support for entrances and
    magnetic effects, French `aria-label`s on French pages.
-8. **Small cleanups**: delete the dead `C` object in
+8. **Small cleanups**: fix the lint errors and warnings (In Progress);
+   delete the dead `C` object in
    `app/[locale]/page.tsx`; add `url` + `preview` for Docto-Djib if it is
    public; re-capture `public/work/rnph.png` once rnph.org fills its hero
    placeholders (its meta description also still ends "TODO: description
@@ -139,9 +145,9 @@ Update this file after every meaningful implementation change.
 - Start each session with `/start-session` and end it with
   `/end-session`. Both are project skills in `.claude/skills/`.
 - Last session ended 2026-12-10: adopted the project template (docs,
-  skills, drift check), verified the session 8 deploy is live, recorded
-  the security findings. Start next time with Next Up 1 (the `next`
-  upgrade).
+  skills, drift check; `80bcc44`, pushed), verified the session 8 deploy
+  is live, recorded the security findings. No manual checks owed. Start
+  next time with Next Up 1 (the `next` upgrade).
 - Before testing: the owner runs `npm run dev` (port 3000). `.env` needs
   `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` for the
   contact form.
@@ -157,3 +163,6 @@ Update this file after every meaningful implementation change.
     files from the working directory and list them in
     `outputFileTracingIncludes`.
   - `grep -P` with `\x{2014}` needs `LC_ALL=C.UTF-8` in Git Bash.
+  - `git push` from Git Bash fails ("could not read Username", no tty for
+    the credential prompt). Push from PowerShell (`git push origin main`),
+    which uses the saved Windows credentials (2026-12-10).

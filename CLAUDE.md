@@ -23,8 +23,10 @@ card, event flyer) built from the same brand tokens, outside the app.
   per approval prompt, after showing the commit message; it never asks the
   owner to paste git commands. Never force-push or rewrite pushed history
   without an explicit request. A push to `main` deploys to production
-  (Vercel): say so before pushing. Use the Bash tool (Git Bash) for git:
-  heredocs for multi-line messages, not PowerShell here-strings.
+  (Vercel): say so before pushing. Commit from the Bash tool (Git Bash):
+  heredocs for multi-line messages, not PowerShell here-strings. Push from
+  PowerShell (`git push origin main`): Git Bash can't open the credential
+  prompt.
 - Never add a `Co-Authored-By` or any AI attribution line to commits or PR
   descriptions.
 - Package manager: npm for now (`package-lock.json`). The owner's standard

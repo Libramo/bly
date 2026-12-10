@@ -83,8 +83,10 @@ Show the owner the file count from `git status --short` (flag any secret
 or env file: never stage one; keep the owner's own unrelated edits out
 unless asked) and the commit message (summary line + body listing the
 session's units, **no `Co-Authored-By` or AI attribution line**). Then run
-`git add`, `git commit -F - <<'EOF' … EOF` and `git push` yourself; the
-owner approves each at the permission prompt. A push to `main` deploys to
+`git add` and `git commit -F - <<'EOF' … EOF` (Bash tool), then
+`git push origin main` (PowerShell tool: Git Bash can't open the
+credential prompt) yourself; the owner approves each at the permission
+prompt. A push to `main` deploys to
 production on Vercel: say so first. Never ask the owner to paste git
 commands.
 
