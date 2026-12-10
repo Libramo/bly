@@ -9,8 +9,8 @@
 > and no accounts. The only personal data is the contact form, relayed by
 > email and never stored. Highest open item: no abuse protection on the
 > contact form (A04). The critical Next.js advisory (A06) is fixed and
-> live (`next` 16.4.6); security headers (A05) are set locally, live once
-> pushed.
+> live (`next` 16.4.6); security headers (A05) are live and graded (SSL
+> Labs A+, securityheaders.com A, Mozilla Observatory B+, accepted).
 
 ## A01, Broken Access Control
 
@@ -61,7 +61,8 @@
   Observatory before a deployment is called done.
 - Applied: HTTPS + HSTS (Vercel), no secret in the bundle, no browser
   source maps (Next default).
-- Applied 2026-12-10 (local until pushed): `poweredByHeader: false` and
+- Applied 2026-12-10 (`0544cc2`, live, checked with curl):
+  `poweredByHeader: false` and
   `headers()` in `next.config.ts` on every path: CSP,
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
@@ -72,13 +73,22 @@
   rendering (Next docs); the site has no accounts, cookies or
   user-generated content rendered back, so the static pages win. Every
   other directive is `'self'` (no third-party origin is loaded),
-  `object-src 'none'`, `frame-ancestors 'none'`. Mozilla Observatory
-  deducts for `'unsafe-inline'` in `script-src`; if the grade falls short
-  of A, the alternatives are nonces (dynamic rendering) or the
-  experimental SRI option (still needs inline scripts allowed).
+  `object-src 'none'`, `frame-ancestors 'none'`. Hashes instead of nonces
+  were ruled out: the inline scripts differ per page and per build, and
+  `headers()` is computed before the pages exist.
   Vercel preview deployments: the CSP blocks the Vercel toolbar there.
 - Not removable from the app: `server: Vercel` and `x-nextjs-*` headers
-  (host-level). Not yet graded with the three tools.
+  (host-level).
+- Grades, 2026-12-10 (after `0544cc2`): SSL Labs A+ (first Vercel IP; the
+  second was still testing); securityheaders.com A, capped by the
+  `'unsafe-inline'` warning; Mozilla Observatory B+ (80): the only
+  deduction is `'unsafe-inline'` in `script-src` (-20), and the +20 of
+  bonuses (COOP 10, Referrer-Policy 5, frame-ancestors 5) only count at
+  90 and above. Removing `'unsafe-inline'` from `script-src` (nonces)
+  should give A+ on both header tools. Owner's decision (2026-12-10):
+  stay static, accept A and B+ (tracker, Architecture Decisions). Don't
+  add nonces unless the site gains accounts, cookies or user content
+  rendered back.
 
 ## A06, Vulnerable and Outdated Components
 
@@ -140,4 +150,4 @@
 | 2026-12-10 | A06 | `shadcn` CLI in `dependencies` pulls most advisories into the production audit | Low | Fixed | Moved to `devDependencies` (2026-12-10) |
 | 2026-12-10 | A06 | Residual: `source-map-js`, `baseline-browser-mapping` (inside `next`), `uuid` (via `resend` → `svix`) | High / Moderate | Accepted | Build-time or unreached code paths; recheck at each dependency session |
 | 2026-12-10 | A04 | Contact form has no rate limit or bot protection; the auto-reply goes to any typed address | Medium | Open | Honeypot + rate limit, or BotID/Turnstile |
-| 2026-12-10 | A05 | No security headers besides HSTS; `poweredByHeader` not disabled | Medium | Fixed (local) | `headers()` + `poweredByHeader: false` in `next.config.ts` (2026-12-10); grade with the three tools once live |
+| 2026-12-10 | A05 | No security headers besides HSTS; `poweredByHeader` not disabled | Medium | Fixed | `headers()` + `poweredByHeader: false` in `next.config.ts` (`0544cc2`, live 2026-12-10); graded A+ / A / B+, accepted (static pages, no nonces) |

@@ -68,11 +68,29 @@ Update this file after every meaningful implementation change.
   false` and `headers()` in `next.config.ts` (CSP without nonces so pages
   stay static, nosniff, `X-Frame-Options: DENY`, Referrer-Policy,
   Permissions-Policy, COOP). Build passes, all pages still static.
-  Owed: owner's local browser check, then push and grade the live site.
+  Committed `0544cc2`, pushed without a local browser check (owner's
+  choice); live headers confirmed with curl on `/`, `/en`, `/work`,
+  `/en/work/fdjh`, `/contact`, `/opengraph-image`, `/sitemap.xml`, no
+  `X-Powered-By`. Graded: SSL Labs A+, securityheaders.com A, Mozilla
+  Observatory B+ (`'unsafe-inline'` in `script-src`, see `security.md`
+  A05). Owner chose to stay static and accept these grades (Architecture
+  Decisions). Owed: owner's browser click-through on production (console
+  CSP errors).
+- 2026-12-10, RGPH-3 video series started (outside this repo, in
+  `../bly-rgph3-videos`): short French videos that explain the census
+  reports, for LinkedIn and other networks, as an authority channel.
+  Episode 0 ("pourquoi cette série") and Episode 1 (Tome 1) fact sheets
+  and scripts written; HyperFrames 0.9.96 installed (pinned, telemetry
+  off, skills copied locally); Episode 0 voice-over generated with
+  ElevenLabs (owner's cloned voice) and approved. Not a git repo yet.
 
 ## In Progress
 
-- Nothing half-done, nothing owed by the owner.
+- Owed by the owner: a browser click-through of production with the
+  console open, looking for CSP errors (headers unit, `0544cc2`).
+- RGPH-3 video series (marketing, outside this repo, in
+  `../bly-rgph3-videos`): Episode 0 voice-over generated and approved;
+  scenes not built yet. Its own state is in that folder's `PROGRESS.md`.
 - `npm run lint` fails (pre-existing, not from this session): 3 React
   Compiler `set-state-in-effect` errors (`components/footer-section.tsx`,
   `components/navbar.tsx`, `hooks/use-theme-toggle.ts`) and 7 unused-import
@@ -82,11 +100,10 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-1. **Security fixes** (`security.md`, findings log), one unit each
-   (dependency upgrades and headers done 2026-12-10): grade the live
-   headers with SSL Labs, securityheaders.com and Mozilla Observatory;
-   then contact-form abuse
-   protection (honeypot + rate limit, or BotID/Turnstile).
+1. **Security fixes** (`security.md`, findings log; dependency upgrades
+   and headers done and graded 2026-12-10): contact-form abuse protection
+   (honeypot + rate limit, or BotID/Turnstile). Blocked on the open
+   question about the auto-reply.
 2. **Search Console**: request indexing for `/en`, `/services`,
    `/en/services`, `/contact`, `/en/contact`, `/work`, `/en/work` and every
    `/work/{slug}` in both locales. Then check the coverage report: has the
@@ -118,6 +135,10 @@ Update this file after every meaningful implementation change.
    à confirmer.", flagged to the owner); re-check LexDj's indexed-text
    count against the live site.
 9. **`/articles`** with Payload CMS: not started (no schema, no route).
+10. **RGPH-3 episode pages on the site** (idea, not decided): one page
+    per video episode (video, key figures, sources), as content depth for
+    SEO and the link target of the LinkedIn posts. Decide once the first
+    episodes are published.
 
 ## Open Questions
 
@@ -129,6 +150,19 @@ Update this file after every meaningful implementation change.
   form abusable, A04) or drop it?
 
 ## Architecture Decisions
+
+- 2026-12-10, RGPH-3 videos live in their own folder,
+  `../bly-rgph3-videos`, not in this app (owner): different tooling
+  (HyperFrames, ElevenLabs) and no reason to touch the deployed site.
+  Its decisions (two cuts per episode, pinned HyperFrames with local
+  skills, ElevenLabs v4 with delivery notes) are recorded in its own
+  `CLAUDE.md` and `PROGRESS.md`.
+- 2026-12-10, CSP without nonces, pages stay static (owner): nonces
+  would bring securityheaders.com and Mozilla Observatory to A+ but force
+  every page into per-request rendering (no CDN cache, latency from the
+  functions region). Accepted grades: SSL Labs A+, securityheaders.com A,
+  Observatory B+. Revisit only if the site gains accounts, cookies or
+  user content rendered back.
 
 - 2026-12-10, Owner's project template adopted (owner): `CLAUDE.md` rules,
   tiered context files, session skills, drift check. npm kept until a
@@ -158,10 +192,13 @@ Update this file after every meaningful implementation change.
 
 - Start each session with `/start-session` and end it with
   `/end-session`. Both are project skills in `.claude/skills/`.
-- Last session ended 2026-12-10: adopted the project template (docs,
-  skills, drift check; `80bcc44`, pushed), verified the session 8 deploy
-  is live, recorded the security findings. No manual checks owed. Start
-  next time with Next Up 1 (the `next` upgrade).
+- Last session ended 2026-12-10 (evening): recorded the header grades
+  and the static-CSP decision, then started the RGPH-3 video series in
+  `../bly-rgph3-videos` (no change to the site's code). Owed: the CSP
+  click-through on production; the auto-reply question blocks Next Up 1.
+  The owner plans to continue with the video scenes: open a Claude Code
+  session in `../bly-rgph3-videos` (its `CLAUDE.md`, skills and
+  `PROGRESS.md` load there), not in this repo.
 - Before testing: the owner runs `npm run dev` (port 3000). `.env` needs
   `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` for the
   contact form.
