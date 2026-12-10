@@ -7,9 +7,10 @@
 >
 > Current state (2026-12-10): public marketing site on Vercel, no database
 > and no accounts. The only personal data is the contact form, relayed by
-> email and never stored. Highest open items: a critical advisory against
-> the installed Next.js (A06), no security headers beyond HSTS (A05), and
-> no abuse protection on the contact form (A04).
+> email and never stored. Highest open items: no security headers beyond
+> HSTS (A05) and no abuse protection on the contact form (A04). The
+> critical Next.js advisory (A06) is fixed locally (`next` 16.4.6), live
+> once pushed.
 
 ## A01, Broken Access Control
 
@@ -67,13 +68,22 @@
 
 ## A06, Vulnerable and Outdated Components
 
-- **Status**: Vulnerable
-- `npm audit --omit=dev` (2026-12-10): 29 advisories (3 critical, 14 high),
-  including a **critical one against `next` 16.2.4** (fixed in later 16.x)
-  and a high one against `zod` < 4.6.6. Most of the rest come in through
-  the `shadcn` CLI, which sits in `dependencies` although it never runs in
-  production: moving it to `devDependencies` makes the production audit
-  honest.
+- **Status**: Partial
+- `npm audit --omit=dev` (2026-12-10, first run): 29 advisories (3
+  critical, 14 high), including a critical one against `next` 16.2.4 and a
+  high one against `zod` < 4.6.6, most of the rest through the `shadcn`
+  CLI sitting in `dependencies`.
+- Fixed the same day: `next` and `eslint-config-next` pinned to 16.4.6
+  (16.5.x was under two weeks old), `zod` pinned to 4.6.7, `shadcn` moved
+  to `devDependencies`. Audit after: 5 advisories (1 high, 4 moderate, 0
+  critical):
+  - `source-map-js` < 1.2.2 (high) and `baseline-browser-mapping` < 2.11.0
+    (moderate), both inside `next` 16.4.6 (through its `postcss` and
+    browser-target data). Build-time tooling, not reached by visitors;
+    they go away with the next `next` upgrade that bumps them.
+  - `uuid` < 11.1.1 (moderate) through `resend` → `svix`: the advisory
+    needs v3/v5/v6 called with a caller-supplied buffer, which the contact
+    action never does. Recheck when `resend` updates `svix`.
 - No automatic audit (no CI). Run `npm audit --omit=dev` at every
   `/end-session` that touches dependencies.
 - New dependencies: version and release age checked, install scripts
@@ -111,8 +121,9 @@
 
 | Date | Category | Finding | Severity | Status | Fix / Notes |
 | ---- | -------- | ------- | -------- | ------ | ----------- |
-| 2026-12-10 | A06 | `next` 16.2.4 has a critical advisory (`npm audit`) | Critical | Open | Upgrade to the patched 16.x release (respect the two-week release-age rule), rebuild, recheck |
-| 2026-12-10 | A06 | `zod` < 4.6.6 memory exhaustion advisory | High | Open | Upgrade `zod` |
-| 2026-12-10 | A06 | `shadcn` CLI in `dependencies` pulls most advisories into the production audit | Low | Open | Move to `devDependencies` |
+| 2026-12-10 | A06 | `next` 16.2.4 has a critical advisory (`npm audit`) | Critical | Fixed (local) | Pinned `next` + `eslint-config-next` 16.4.6 (2026-12-10); live once pushed |
+| 2026-12-10 | A06 | `zod` < 4.6.6 memory exhaustion advisory | High | Fixed (local) | Pinned `zod` 4.6.7 (2026-12-10) |
+| 2026-12-10 | A06 | `shadcn` CLI in `dependencies` pulls most advisories into the production audit | Low | Fixed (local) | Moved to `devDependencies` (2026-12-10) |
+| 2026-12-10 | A06 | Residual: `source-map-js`, `baseline-browser-mapping` (inside `next`), `uuid` (via `resend` → `svix`) | High / Moderate | Accepted | Build-time or unreached code paths; recheck at each dependency session |
 | 2026-12-10 | A04 | Contact form has no rate limit or bot protection; the auto-reply goes to any typed address | Medium | Open | Honeypot + rate limit, or BotID/Turnstile |
 | 2026-12-10 | A05 | No security headers besides HSTS; `poweredByHeader` not disabled | Medium | Open | `headers()` in `next.config.ts`, `poweredByHeader: false`, then grade with the three tools |

@@ -8,7 +8,7 @@
 | Layer | Technology | Role |
 | --- | --- | --- |
 | Package manager | npm (`package-lock.json`) | Installs. pnpm switch planned (tracker, Next Up) |
-| Framework | Next.js 16.2.4 (App Router) + React 19.2 + TypeScript strict | Routing, rendering, metadata and SEO APIs |
+| Framework | Next.js 16.4.6 (App Router) + React 19.2 + TypeScript strict | Routing, rendering, metadata and SEO APIs |
 | Styling | Tailwind CSS v4 + CSS custom properties | Utility classes for layout, `var(--*)` tokens for theme |
 | UI kit | shadcn/ui (`radix-nova` style), mostly hand-rolled | Only `components/ui/button.tsx` is generated |
 | Theme | `next-themes` (`attribute="class"`) | Light/dark, no-flash script |
@@ -23,7 +23,9 @@
 - npm, `package-lock.json` committed. Never add a second lockfile.
 - `dependencies` hold what runs in production; CLIs and build-only
   packages go in `devDependencies`, so `npm audit --omit=dev` measures
-  what ships. (`shadcn` is a CLI but currently sits in `dependencies`.)
+  what ships. (`shadcn`, the CLI, is a devDependency.)
+- `next`, `eslint-config-next` and `zod` are pinned to exact versions;
+  upgrade them deliberately (release-age rule), never through a caret.
 
 ## System Boundaries
 

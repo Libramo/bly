@@ -57,6 +57,12 @@ Update this file after every meaningful implementation change.
   the live site and `npm audit`), `/start-session` and `/end-session`
   skills, `scripts/check-context.mjs` (`npm run context:check`). No app
   code changed. Committed and pushed as `80bcc44`.
+- 2026-12-10, Security dependency fixes (`security.md`, A06): `next` and
+  `eslint-config-next` 16.2.4 to 16.4.6 (16.5.x under two weeks old),
+  `zod` to 4.6.7, all pinned exact; `shadcn` moved to `devDependencies`.
+  `npm audit --omit=dev`: 29 advisories (3 critical) down to 5 (0
+  critical, residuals accepted in `security.md`). Build passes; lint
+  unchanged (the same 10 pre-existing problems).
 
 ## In Progress
 
@@ -70,9 +76,8 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-1. **Security fixes** (`security.md`, findings log), one unit each:
-   upgrade `next` past the critical advisory and `zod` to 4.6.6+, move
-   `shadcn` to `devDependencies`; then security headers +
+1. **Security fixes** (`security.md`, findings log), one unit each
+   (dependency upgrades done 2026-12-10): security headers +
    `poweredByHeader: false` in `next.config.ts`, graded with SSL Labs,
    securityheaders.com and Mozilla Observatory; then contact-form abuse
    protection (honeypot + rate limit, or BotID/Turnstile).
@@ -98,7 +103,10 @@ Update this file after every meaningful implementation change.
    magnetic effects, French `aria-label`s on French pages.
 8. **Small cleanups**: fix the lint errors and warnings (In Progress);
    delete the dead `C` object in
-   `app/[locale]/page.tsx`; add `url` + `preview` for Docto-Djib if it is
+   `app/[locale]/page.tsx`; `app/opengraph-image.tsx` still declares
+   `runtime = "edge"` (Next 16.4 warns it is deprecated: move to the
+   Node.js runtime) and the build warns that `metadataBase` is unset when
+   it resolves (it sits outside the locale layout that sets it); add `url` + `preview` for Docto-Djib if it is
    public; re-capture `public/work/rnph.png` once rnph.org fills its hero
    placeholders (its meta description also still ends "TODO: description
    à confirmer.", flagged to the owner); re-check LexDj's indexed-text
