@@ -7,10 +7,10 @@
 >
 > Current state (2026-12-10): public marketing site on Vercel, no database
 > and no accounts. The only personal data is the contact form, relayed by
-> email and never stored. Highest open items: no security headers beyond
-> HSTS (A05) and no abuse protection on the contact form (A04). The
-> critical Next.js advisory (A06) is fixed locally (`next` 16.4.6), live
-> once pushed.
+> email and never stored. Highest open item: no abuse protection on the
+> contact form (A04). The critical Next.js advisory (A06) is fixed and
+> live (`next` 16.4.6); security headers (A05) are set locally, live once
+> pushed.
 
 ## A01, Broken Access Control
 
@@ -61,10 +61,24 @@
   Observatory before a deployment is called done.
 - Applied: HTTPS + HSTS (Vercel), no secret in the bundle, no browser
   source maps (Next default).
-- Owed: no security headers are set (`next.config.ts` has no `headers()`
-  and there is no `vercel.json`); `poweredByHeader: false` is not set; the
-  response carries `server: Vercel` and `x-nextjs-*` headers (host-level,
-  not removable from the app). Never graded with the three tools.
+- Applied 2026-12-10 (local until pushed): `poweredByHeader: false` and
+  `headers()` in `next.config.ts` on every path: CSP,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`
+  (camera, microphone, geolocation, browsing-topics off),
+  `Cross-Origin-Opener-Policy: same-origin`. HSTS stays with Vercel.
+- CSP choice: no nonces, so `script-src` and `style-src` allow
+  `'unsafe-inline'`. A nonce would force every page into dynamic
+  rendering (Next docs); the site has no accounts, cookies or
+  user-generated content rendered back, so the static pages win. Every
+  other directive is `'self'` (no third-party origin is loaded),
+  `object-src 'none'`, `frame-ancestors 'none'`. Mozilla Observatory
+  deducts for `'unsafe-inline'` in `script-src`; if the grade falls short
+  of A, the alternatives are nonces (dynamic rendering) or the
+  experimental SRI option (still needs inline scripts allowed).
+  Vercel preview deployments: the CSP blocks the Vercel toolbar there.
+- Not removable from the app: `server: Vercel` and `x-nextjs-*` headers
+  (host-level). Not yet graded with the three tools.
 
 ## A06, Vulnerable and Outdated Components
 
@@ -121,9 +135,9 @@
 
 | Date | Category | Finding | Severity | Status | Fix / Notes |
 | ---- | -------- | ------- | -------- | ------ | ----------- |
-| 2026-12-10 | A06 | `next` 16.2.4 has a critical advisory (`npm audit`) | Critical | Fixed (local) | Pinned `next` + `eslint-config-next` 16.4.6 (2026-12-10); live once pushed |
-| 2026-12-10 | A06 | `zod` < 4.6.6 memory exhaustion advisory | High | Fixed (local) | Pinned `zod` 4.6.7 (2026-12-10) |
-| 2026-12-10 | A06 | `shadcn` CLI in `dependencies` pulls most advisories into the production audit | Low | Fixed (local) | Moved to `devDependencies` (2026-12-10) |
+| 2026-12-10 | A06 | `next` 16.2.4 has a critical advisory (`npm audit`) | Critical | Fixed | Pinned `next` + `eslint-config-next` 16.4.6 (`b78987e`, live 2026-12-10) |
+| 2026-12-10 | A06 | `zod` < 4.6.6 memory exhaustion advisory | High | Fixed | Pinned `zod` 4.6.7 (2026-12-10) |
+| 2026-12-10 | A06 | `shadcn` CLI in `dependencies` pulls most advisories into the production audit | Low | Fixed | Moved to `devDependencies` (2026-12-10) |
 | 2026-12-10 | A06 | Residual: `source-map-js`, `baseline-browser-mapping` (inside `next`), `uuid` (via `resend` → `svix`) | High / Moderate | Accepted | Build-time or unreached code paths; recheck at each dependency session |
 | 2026-12-10 | A04 | Contact form has no rate limit or bot protection; the auto-reply goes to any typed address | Medium | Open | Honeypot + rate limit, or BotID/Turnstile |
-| 2026-12-10 | A05 | No security headers besides HSTS; `poweredByHeader` not disabled | Medium | Open | `headers()` in `next.config.ts`, `poweredByHeader: false`, then grade with the three tools |
+| 2026-12-10 | A05 | No security headers besides HSTS; `poweredByHeader` not disabled | Medium | Fixed (local) | `headers()` + `poweredByHeader: false` in `next.config.ts` (2026-12-10); grade with the three tools once live |

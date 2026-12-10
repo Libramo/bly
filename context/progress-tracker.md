@@ -62,7 +62,13 @@ Update this file after every meaningful implementation change.
   `zod` to 4.6.7, all pinned exact; `shadcn` moved to `devDependencies`.
   `npm audit --omit=dev`: 29 advisories (3 critical) down to 5 (0
   critical, residuals accepted in `security.md`). Build passes; lint
-  unchanged (the same 10 pre-existing problems).
+  unchanged (the same 10 pre-existing problems). Committed `b78987e`,
+  pushed, deploy confirmed live by the owner.
+- 2026-12-10, Security headers (`security.md`, A05): `poweredByHeader:
+  false` and `headers()` in `next.config.ts` (CSP without nonces so pages
+  stay static, nosniff, `X-Frame-Options: DENY`, Referrer-Policy,
+  Permissions-Policy, COOP). Build passes, all pages still static.
+  Owed: owner's local browser check, then push and grade the live site.
 
 ## In Progress
 
@@ -77,9 +83,9 @@ Update this file after every meaningful implementation change.
 ## Next Up
 
 1. **Security fixes** (`security.md`, findings log), one unit each
-   (dependency upgrades done 2026-12-10): security headers +
-   `poweredByHeader: false` in `next.config.ts`, graded with SSL Labs,
-   securityheaders.com and Mozilla Observatory; then contact-form abuse
+   (dependency upgrades and headers done 2026-12-10): grade the live
+   headers with SSL Labs, securityheaders.com and Mozilla Observatory;
+   then contact-form abuse
    protection (honeypot + rate limit, or BotID/Turnstile).
 2. **Search Console**: request indexing for `/en`, `/services`,
    `/en/services`, `/contact`, `/en/contact`, `/work`, `/en/work` and every

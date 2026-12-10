@@ -36,7 +36,10 @@
 - Every new page lives under `app/[locale]/`, gets both locales, and is
   added to `app/sitemap.ts` with its `/en` alternate.
 - `poweredByHeader: false` and no browser source maps (production
-  hygiene; not yet set, see `context/security.md` A05).
+  hygiene, `context/security.md` A05). Security headers and the CSP live
+  in `next.config.ts`: anything that loads from a new origin (a script,
+  font, image host, analytics) needs its CSP directive updated there, or
+  the browser blocks it.
 
 ## Server Actions
 

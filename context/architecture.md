@@ -128,8 +128,9 @@ All pages exist in both locales: French at the path shown, English under
 ## Deployment
 
 - Vercel, production from `main`. The bare domain redirects (308) to
-  `www`; Vercel serves HTTPS with HSTS. No security headers are configured
-  yet (see `context/security.md`, A05).
+  `www`; Vercel serves HTTPS with HSTS. The other security headers and the
+  CSP come from `headers()` in `next.config.ts` (`context/security.md`,
+  A05).
 - Environment variables live in the Vercel project settings (owner's
   account), never in the repository.
 
