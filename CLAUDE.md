@@ -1,216 +1,98 @@
-<!-- # Bly — CLAUDE.md
+# Bly Analytics, agent instructions
 
-## What is Bly
+The marketing and lead-capture site of Bly Analytics, a small digital
+consultancy in Djibouti (web platforms, data analysis, government
+digitisation) selling to East African businesses and institutions. One
+Next.js app at the repository root, deployed on Vercel at
+`https://www.blyanalytics.com`; French by default, English under `/en`.
+`context/business-card.md` also documents printed collateral (business
+card, event flyer) built from the same brand tokens, outside the app.
 
-A studio landing site for a small team based in Djibouti. Sells digital services (web platforms, dashboards, gov digitisation, healthcare tech, data pipelines, document automation) to East African businesses and government clients. Bilingual EN/FR throughout.
+## Rules (always apply, set by the project owner)
 
----
+- Never start or stop dev servers (`npm run dev`, `next dev`), Docker
+  containers or SSH tunnels. The owner runs them; give them the exact
+  commands and the steps to verify a change.
+- The agent runs installs itself (`npm install`, `npx …`), one command per
+  approval prompt, after saying what it installs and why. Before: check
+  the version exists and its release age (a release under two weeks old:
+  pin the previous one), and prefer exact or scoped changes. After: review
+  anything new before it is used (install scripts, a new skill's files and
+  load-time commands) and run lint and the build.
+- The agent runs `git add` / `git commit` / `git push` itself, one command
+  per approval prompt, after showing the commit message; it never asks the
+  owner to paste git commands. Never force-push or rewrite pushed history
+  without an explicit request. A push to `main` deploys to production
+  (Vercel): say so before pushing. Use the Bash tool (Git Bash) for git:
+  heredocs for multi-line messages, not PowerShell here-strings.
+- Never add a `Co-Authored-By` or any AI attribution line to commits or PR
+  descriptions.
+- Package manager: npm for now (`package-lock.json`). The owner's standard
+  is pnpm with a pinned `packageManager`; the switch is tracked in
+  `context/progress-tracker.md` (Next Up). Until it happens, never mix
+  lockfiles.
+- Talk to the owner in English. UI copy: French first (default locale,
+  root URLs), English second (`/en`). Every visible string exists in both.
+- Never use the em dash (U+2014) in anything new or edited: UI copy,
+  documents, code comments, commit messages and these docs. Use a comma,
+  colon, parentheses or a new sentence instead. Older site copy still has
+  some (tracked in Next Up); remove them from any string you touch. Only
+  exception: third-party or generated files never hand-edited
+  (`AGENTS.md`, `components/ui/`). Check with
+  `LC_ALL=C.UTF-8 grep -rnP '\x{2014}' --exclude-dir=node_modules --exclude-dir=.next .`
+  (also look for `&mdash;`) before committing.
+- Personal data: the contact form (name, email, message) is the only
+  personal data. It is relayed by email through Resend, never stored, and
+  never written to logs.
+- Content: never invent client facts, figures or claims. Case-study copy
+  comes only from the client's live site or from the owner. Never state
+  the team's headcount (the site says "small team" on purpose).
+- Tailwind lint: whenever lint suggests a canonical class
+  (`suggestCanonicalClasses`, e.g. `text-[var(--x)]` to `text-(--x)`,
+  `max-w-[920px]` to `max-w-230`) on a file you touched, fix it; don't
+  leave it.
+- Present options in plain text, never as visual widgets or sketches.
+  When refactoring, one component per conversation.
+- Production hygiene: whenever you build or change anything that will be
+  deployed, apply the rules in `context/security.md` (A05: HTTPS only,
+  security headers on the host, don't reveal the stack, no secrets in the
+  bundle) and say which you can't apply. Before calling a deployment done,
+  remind the owner to check the live URL with SSL Labs,
+  securityheaders.com and Mozilla Observatory (grade A).
+- Infra-critical config (framework config keys, `proxy.ts`, Vercel
+  settings, engine or library APIs): verify against the installed package
+  or current docs, never from memory. This is Next.js 16: read the guide in
+  `node_modules/next/dist/docs/` before writing Next code (see
+  `AGENTS.md`).
 
-## Stack
+## Sessions
 
-- **Framework**: Next.js 15 App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS v4 + CSS custom properties (no Tailwind classes for theming — all via `var(--*)`)
-- **Fonts**: `DM Sans` (body) + `DM Serif Display` (headings) via `next/font/google`
-- **Animation**: `motion/react`
-- **Email**: Resend
-- **Validation**: Zod
-- **Auth/DB**: none (marketing site only)
+- Start with `/start-session`, end with `/end-session` (project skills in
+  `.claude/skills/`).
 
----
+## Context files, read by tier, not all at once
 
-## Theme system
+Always, before any work (where we are + what we are building):
 
-- Driven by `data-theme` attribute on `<html>` — values: `"light"` | `"dark"`
-- Tokens defined in `app/globals.css` under `:root` (light) and `[data-theme="dark"]`
-- No-flash inline script in `app/layout.tsx` reads `localStorage` before first paint
-- `ThemeProvider` in `components/theme-provider.tsx` syncs React state ↔ DOM attribute
-- `ThemeToggle` in `components/theme-toggle.tsx` — pill with sliding thumb, crescent/sun icon swap
+- `context/progress-tracker.md`: state, next steps, open questions
+- `context/project-overview.md`: what, for whom, scope
+- `context/architecture.md`: structure, routes, SEO, i18n, invariants
 
-### Key CSS variables
+When the task needs it:
 
-```css
---bg, --fg, --muted, --muted-2
---border, --surface, --surface-hover
---accent, --accent-subtle
---nav-bg-scrolled
---toggle-track, --toggle-active, --toggle-thumb, --toggle-icon
-```
+- Writing or changing code → `context/code-standards.md`
+- Building or changing screens → `context/ui-context.md`
+- Touching the contact form, personal data, logging, dependencies,
+  headers or external calls → `context/security.md`
+- Planning or splitting work, unclear requirements →
+  `context/ai-workflow-rules.md`
+- Business cards, flyers or other printed collateral →
+  `context/business-card.md`
 
----
+## Keeping them true
 
-## File structure
-
-```
-app/
-  layout.tsx              # fonts, no-flash script, metadata
-  globals.css             # all CSS variables (light + dark), base reset
-  page.tsx                # main landing page (single "use client" file)
-  work/
-    [slug]/
-      page.tsx            # dynamic case study route (async params — Next.js 15)
-  contact/
-    page.tsx              # standalone /contact page
-
-components/
-  theme-provider.tsx      # context + localStorage persistence
-  theme-toggle.tsx        # the pill toggle UI
-  navbar.tsx              # sticky, blur on scroll, mobile drawer, active underline
-  team-section.tsx        # manifesto wall + anonymous role cards
-  work-section.tsx        # expandable project cards (landing)
-  case-study-page.tsx     # shared layout for /work/[slug]
-  contact-form.tsx        # form UI with useActionState
-  contact-section.tsx     # two-column inline contact section
-
-actions/
-  contact.ts              # server action — Zod validation, Resend (notification + auto-reply)
-
-lib/
-  projects.ts             # single source of truth for all project data
-```
-
----
-
-## i18n
-
-- No routing-based i18n — a single `lang` state (`"en" | "fr"`) lives in `page.tsx` and is passed down as a prop
-- All copy lives in `const C = { en: {...}, fr: {...} }` objects at the top of each file
-- Language toggle in `Navbar` calls `setLang` lifted from `page.tsx`
-- Text transitions use a `<Flip>` component (`AnimatePresence` + `rotateX`) for smooth language swaps
-- `CaseStudyPage` manages its own internal `lang` state (self-contained)
-
----
-
-## Projects data (`lib/projects.ts`)
-
-Each `Project` has:
-
-```ts
-slug, tag, title, oneliner, description, stack,
-stat: { value, label },
-challenge, what,
-decisions: [{ title, body }],
-outcome
-```
-
-All text fields are `{ en: string; fr: string }`.
-
-Adding a project: add one entry to `PROJECTS` array. The `[slug]` route, expandable cards, and "next project" footer all update automatically.
-
-`generateStaticParams` pre-renders all slugs at build time.
-
----
-
-## Contact form
-
-- Server action in `actions/contact.ts`
-- Sends 2 emails via Resend: notification to you + auto-reply to sender
-- Fields: name, email, message
-- Bilingual error messages and auto-reply body
-- `useActionState` — progressive enhancement, works without JS
-
-### Env vars needed
-
-```
-RESEND_API_KEY=
-CONTACT_TO_EMAIL=contact@blyanalytics.com
-CONTACT_FROM_EMAIL=Bly <noreply@bly.dj>
-```
-
----
-
-## Navbar
-
-- Fixed, transparent → gains blur + border on scroll
-- Active link tracked with `useState`, animated underline via `layoutId="nav-underline"`
-- Mobile: hamburger → slide-down drawer with staggered links
-- Contains: logo, desktop nav links, lang toggle, theme toggle, CTA button
-
----
-
-## Team section (`components/team-section.tsx`)
-
-- **No real names** — intentional design decision
-- Structure: manifesto wall (4 numbered statements) → anonymous capability cards (grouped skill tags, not 1:1 with headcount)
-- All copy self-contained in the component (not in `page.tsx`)
-- To add real names later: add `name?: string` to the role card data shape
-
----
-
-## Work section (`components/work-section.tsx`)
-
-- Expandable cards — collapsed shows tag + title + one-liner
-- Expanded shows: big stat, description, stack pills, "Read case study →" link
-- Only one card open at a time
-- Links to `/work/[slug]`
-
----
-
-## Key design decisions
-
-- All inline styles (no Tailwind utility classes in JSX) — keeps theming via CSS vars clean
-- `MagLink` / `MagneticButton` components use `useMotionValue` + `useSpring` for cursor-pull effect
-- `FadeUp` scroll-triggered entrance used on all major sections
-- Service cards use a 1px grid gap on a `var(--border)` background for the divider effect
-- No external UI library — all components hand-rolled
-
----
-
-## Projects in production
-
-| Slug                  | Name                                   | Stack                                 |
-| --------------------- | -------------------------------------- | ------------------------------------- |
-| `healthcare-platform` | Doctor booking platform (Docto-Djib)   | Next.js, Drizzle, Better Auth         |
-| `ejo`                 | Ejo — official publications modernised | Next.js, PostgreSQL, full-text search |
-
----
-
-## To add a new project
-
-1. Add entry to `PROJECTS` in `lib/projects.ts`
-2. Done — cards, routes, and next-project footer all update automatically
-
-## To add a new team member
-
-1. Add tags to the relevant group in `ROLES` in `components/team-section.tsx` (or add a new group if it's a genuinely new capability area)
-2. Add a manifesto line if the team's story changes meaningfully
-
----
-
-## Claude behaviour in this project
-
-- **Never use visual widgets or sketches to present options** — always plain text. Saves tokens.
-- **Styling**: Tailwind utility classes in JSX, not inline `style` props. Inline styles only for truly dynamic JS values.
-- **One component per conversation** when refactoring — keeps context lean.
-- Start each session by reading this file before touching any code.
-
-All components refactored to Tailwind convention
-lang prop passed via URL ?lang= param for case study pages
-Logo uses useTheme to swap black/white SVG
-Domain pointing to Vercel, Search Console submitted
-Styling convention: Tailwind classes, inline styles only for dynamic JS values -->
-
-## Application Building Context
-
-Read the following files in order before implementing
-or making any architectural decision:
-
-1. `context/project-overview.md` — product definition,
-   goals, features, and scope
-2. `context/architecture.md` — system structure,
-   boundaries, storage model, and invariants
-3. `context/ui-context.md` — theme, colors, typography,
-   and component conventions
-4. `context/code-standards.md` — implementation rules
-   and conventions
-5. `context/ai-workflow-rules.md` — development workflow,
-   scoping rules, and delivery approach
-6. `context/progress-tracker.md` — current phase,
-   completed work, open questions, and next steps
-
-Update `context/progress-tracker.md` after each
-meaningful implementation change.
-
-If implementation changes the architecture, scope, or
-standards documented in the context files, update the
-relevant file before continuing.
+- Update `context/progress-tracker.md` after each meaningful change.
+- If a change makes another context file untrue, update that file before
+  continuing.
+- `npm run context:check` catches mechanical drift (paths, routes,
+  folders, scripts).

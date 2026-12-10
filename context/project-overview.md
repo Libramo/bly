@@ -2,98 +2,84 @@
 
 ## Overview
 
-Bly is a studio landing site for a small digital consultancy based in
-Djibouti. It sells digital services — web platforms, analytics dashboards,
-government digitisation, healthcare tech, data pipelines, document
-automation — to East African businesses and government clients. The site
-is bilingual (EN/FR) and is the primary channel through which prospective
-clients discover and vet the studio.
+Bly Analytics is a small digital consultancy based in Djibouti. It sells
+web platforms, data analysis and dashboards, government digitisation,
+healthcare tech, data pipelines and document automation to East African
+businesses and institutions. This repository is its public website: the
+main channel through which prospective clients discover the studio, check
+its past work, and get in touch. The owner runs the studio and the site.
+
+## Users
+
+- Prospective clients (businesses, public institutions, associations,
+  mostly French-speaking): understand what Bly does, see proof of
+  delivered work, and send a message.
+- Search engines: crawl both languages and index the studio for branded
+  and "service + Djibouti" queries.
+- The owner: receives contact-form leads by email.
+
+## What exists today
+
+- Homepage (`/`, `/en`): hero with a "Livré pour / Delivered for" client
+  line, services, work teaser, team manifesto, contact section.
+- `/services`: expanded service descriptions.
+- `/work` ("Réalisations"): grid of every project, each with a case-study
+  page at `/work/[slug]` (FDJH, RNPH, the doctor booking platform, LexDj).
+- `/contact`: contact page; the form sends a notification to Bly and an
+  auto-reply to the sender (Resend).
+- Light/dark theme, French default with English under `/en`, per-locale
+  metadata, hreflang, sitemap, JSON-LD.
 
 ## Goals
 
-1. Convert visiting prospects into contact-form leads by clearly
-   communicating capability (case studies) and credibility (team,
-   philosophy).
-2. Be findable — rank and get indexed for branded search ("Bly Analytics")
-   and relevant service + region terms, **in French first** ("boite
-   analyse de données Djibouti", "digitisation gouvernementale
-   Djibouti") as well as English ("government digitisation Djibouti",
-   "web platform East Africa"). Target: SEO/visibility score of ~90/100
-   (technical + indexing + authority combined).
-3. Serve both English and French audiences without degrading either
-   language's discoverability or UX.
+1. Turn visiting prospects into contact-form leads by showing capability
+   (case studies) and credibility (team, approach).
+2. Be findable: indexed and ranking for "Bly Analytics" and for service +
+   region queries, **French first** ("boite analyse de données Djibouti",
+   "conseil digital Djibouti", "digitisation gouvernementale Djibouti"),
+   English second ("government digitisation Djibouti", "web platform East
+   Africa"). Target: a visibility score of about 90/100 (technical,
+   indexing and authority combined).
+3. Serve French and English visitors without weakening either language's
+   discoverability or experience.
 
-## Core User Flow
+## Language
 
-1. Visitor lands on `/` (direct link, search, or social share).
-2. Scrolls through services → work (case studies) → team → contact.
-3. Optionally opens a case study at `/work/[slug]` for proof of past
-   delivery.
-4. Submits the contact form (`actions/contact.ts`) → receives auto-reply,
-   studio receives notification via Resend.
-
-## Features
-
-### Marketing site
-
-- Single-page landing (`app/page.tsx`) with services, work, team, and
-  contact sections
-- Expandable project cards linking to full case studies
-- Standalone `/services` and `/contact` pages (added for SEO surface
-  area — see `progress-tracker.md`), each with expanded content distinct
-  from the homepage teasers to avoid duplicate-content dilution
-- EN/FR language toggle (client-side state, not routed — see
-  `architecture.md`'s i18n Model for the known gap and planned fix).
-  **French is the primary/default language** (decided 2026-08-29 —
-  target audience is Francophone East Africa); English is secondary.
-- Light/dark theme toggle, no-flash on load
-
-### Planned: `/articles`
-
-- Not started. Will use **Payload CMS** (self-hosted, TypeScript-native)
-  for content, not a local data file — decided but not yet scaffolded.
-  Supersedes the earlier Strapi decision (nothing was built against it).
-  See `progress-tracker.md` open questions.
-
-### Case studies
-
-- `/work/[slug]` — dynamic route driven entirely by `lib/projects.ts`
-- `/work` — "Réalisations" / "Work" grid of every project (homepage
-  section is a short teaser linking to it)
-- Each project: context, what we built, highlights and/or key
-  decisions, outcome; stack and stat optional (some clients don't want
-  the stack disclosed). Live projects show a screenshot + link.
-- Projects with a public `client` + `url` also appear in the hero's
-  "Livré pour / Delivered for" line; Bly's own initiatives (LexDj) are
-  labelled "Initiative Bly · intérêt public" instead.
-
-### Lead capture
-
-- Contact form with Zod-validated server action
-- Dual email flow via Resend: internal notification + sender auto-reply
+- Owner and agent talk in English.
+- UI copy: French is the default locale (root URLs), English lives under
+  `/en`. Every visible string exists in both. No right-to-left need.
 
 ## Scope
 
 ### In Scope
 
-- Marketing/landing site content and structure
-- SEO: technical on-page SEO, indexing, i18n discoverability, content
-  depth, backlinks/authority
-- Contact form lead capture
+- Marketing site content and structure.
+- SEO: technical on-page SEO, indexing, discoverability of both
+  languages, content depth, backlinks and authority.
+- Contact-form lead capture.
+- Planned: `/articles`, with content from Payload CMS (self-hosted,
+  TypeScript-native). Not started.
 
-### Out of Scope
+### Out of Scope (for now)
 
-- Authentication / user accounts (none — marketing site only)
-- Any application logic beyond the sites listed as case studies
-  (those are separate deployed products, only referenced here)
-- Paid ads / SEM (organic SEO only, for now)
+- Accounts and authentication (marketing site only).
+- The products shown as case studies: each is a separate deployment,
+  only referenced here (LexDj runs at `lexdj.blyanalytics.com`).
+- Paid ads and SEM (organic only).
+- Printed collateral is not app code: its spec lives in
+  `context/business-card.md`.
 
 ## Success Criteria
 
-1. Site is indexed by Google (`site:blyanalytics.com` returns results).
-2. Ranks for branded query ("Bly Analytics") on page 1.
-3. Both EN and FR content are independently crawlable and indexed.
-4. Lighthouse/technical SEO score and overall visibility score reach
-   ~90/100.
-5. Contact form conversions increase as a downstream result of organic
-   traffic.
+1. `site:blyanalytics.com` returns the site's pages (done 2026-08-29 for
+   the homepage).
+2. "Bly Analytics" ranks on page 1.
+3. French and English pages are each crawlable and indexed.
+4. Technical SEO and the overall visibility score reach about 90/100.
+5. Contact-form leads grow as organic traffic grows.
+
+## Reference material
+
+- Client sites credited on the site, and the source of their case-study
+  copy: `https://fdjh.org`, `https://rnph.org`.
+- Google Search Console (owner's account) for indexing status.

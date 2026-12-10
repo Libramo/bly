@@ -1,7 +1,7 @@
-# Business Card — Bly Analytics
+# Business Card, Bly Analytics
 
 Reference doc for reproducing the Bly business card for new collaborators.
-This is **marketing collateral, not part of the site codebase** — nothing
+This is **marketing collateral, not part of the site codebase**: nothing
 here needs to be wired into the Next.js app. It exists so a future session
 (or the user) can generate a matching card for anyone new without
 re-deriving the design from scratch.
@@ -13,26 +13,26 @@ https://claude.ai/code/artifact/acd9e01f-fab3-47e7-bc20-d5451b36b6c5
 
 - Standard business card, 3.5in × 2in (336×192px at 96dpi).
 - **Two-sided, one language per side**: front = French, back = English.
-  Both sides carry the *same* information, just translated — not a
+  Both sides carry the *same* information, just translated, not a
   split "brand side / contact side" layout.
 - Layout per side: left half = personal info (logo, name + title,
   phone, email, website), right half = a large QR code (~40% of the
   card width).
-- No street address anywhere — Bly has no physical office, and the
+- No street address anywhere: Bly has no physical office, and the
   card leans into that as a "digital-first, remote-capable" positioning
   rather than treating it as a gap. A generic "Djibouti · East Africa"
   region line was tried in an earlier iteration and then dropped for a
   cleaner two-column layout.
-- The QR encodes a **vCard**, not a link — scanning it prompts
+- The QR encodes a **vCard**, not a link: scanning it prompts
   "Add to Contacts" directly on iPhone and most Android phones. No
   companion web page needed.
 - Honorific prefixes the name (`M. Liban Yonis Omar`, `Mme Ayan Yonis
-  Omar` / `Mr.` / `Ms.` in English) — not suffixed.
+  Omar` / `Mr.` / `Ms.` in English), not suffixed.
 
 ## Colors, fonts, dimensions
 
 Sourced from the site's own design tokens (`app/globals.css` /
-`context/ui-context.md`) — don't invent new ones.
+`context/ui-context.md`); don't invent new ones.
 
 | Element | Value |
 | --- | --- |
@@ -52,7 +52,7 @@ Sourced from the site's own design tokens (`app/globals.css` /
 ## HTML template (one card face)
 
 Duplicate this once per person per language. Swap the bracketed values;
-everything else — logo, layout, colors — stays identical.
+everything else (logo, layout, colors) stays identical.
 
 ```html
 <!doctype html>
@@ -77,7 +77,7 @@ everything else — logo, layout, colors — stays identical.
       <div style="font-size:11px;color:#666;margin-top:2px;">[TITLE]</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:3px;">
-      <div style="font-size:11px;color:#1a1a1a;">[PHONE — (+253) XX XX XX XX]</div>
+      <div style="font-size:11px;color:#1a1a1a;">[PHONE: (+253) XX XX XX XX]</div>
       <div style="font-size:11px;color:#1a1a1a;">[email]</div>
       <div style="font-size:11px;font-weight:700;color:#4059e5;">blyanalytics.com</div>
     </div>
@@ -94,7 +94,7 @@ FR/EN copy pairs used so far:
 
 | Field | French | English |
 | --- | --- | --- |
-| Tagline (not currently shown — dropped in final layout, kept here for reference) | Conseil digital & analyse de données. | Digital consultancy & data analytics. |
+| Tagline (not currently shown: dropped in final layout, kept here for reference) | Conseil digital & analyse de données. | Digital consultancy & data analytics. |
 | Liban's title | Co-fondateur & développeur full-stack | Co-founder & full-stack developer |
 | Ayan's title | Chargée de mission | Mission officer |
 | Honorific | M. / Mme | Mr. / Ms. |
@@ -106,11 +106,11 @@ The plain `qrcode` npm package can't color individual modules (finder
 hand-renders an SVG: data modules black (max scan contrast), the three
 7×7 finder "eyes" in the accent blue, plus a decorative rounded blue
 frame in the quiet zone. Verified by rasterizing and decoding with
-`jsqr` after generation — always re-verify after editing, since a
+`jsqr` after generation. Always re-verify after editing, since a
 miscolored/misaligned finder pattern can silently break scanning.
 
 ```js
-// gen-qr.mjs — npm install qrcode
+// gen-qr.mjs (npm install qrcode)
 import QRCode from "qrcode";
 import fs from "fs";
 
@@ -227,9 +227,9 @@ Notes on the vCard fields:
    languages, phone in `(+253) XX XX XX XX)` format, email
    (`firstname.lastname@blyanalytics.com` convention).
 2. Add an entry to `PEOPLE` in the QR script above, run it
-   (`npm install qrcode` once, then `node gen-qr.mjs`) — produces
+   (`npm install qrcode` once, then `node gen-qr.mjs`), which produces
    `<slug>-qr-blue.svg`.
-3. **Verify the QR before using it** — rasterize and decode with
+3. **Verify the QR before using it**: rasterize and decode with
    `jsqr`/`pngjs` (or any QR reader) to confirm it still resolves to
    the exact vCard. Don't skip this: a hand-edited or corrupted QR is
    worse than none.
@@ -239,3 +239,18 @@ Notes on the vCard fields:
    originally built in, ask Claude to add the new person's two faces as
    artboards on the shared canvas (see the live example link above for
    the existing canvas to extend).
+
+## Related collateral: event trifold flyer (2026-10-02)
+
+Same brand tokens and the same QR method (above) were reused for a DL
+trifold flyer: A4 landscape, 3 panels of 99 mm, one French and one
+English version:
+https://claude.ai/artifact/PPWAd9fYTbn5JPxuqiLhG8
+
+- Contact on the flyer is **`contact@blyanalytics.com` only**, no
+  personal phone/email (user's choice).
+- Its QR encodes a **link** (`https://blyanalytics.com`), not a vCard:
+  generated with the script above (swap the payload for the URL) and
+  decode-verified with `jsqr`.
+- Add 3 mm bleed before sending it to a print shop (the blue cover
+  panel runs to the edge).

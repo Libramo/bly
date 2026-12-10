@@ -2,84 +2,96 @@
 
 ## Approach
 
-Build against the context files, not from memory. `project-overview.md`
-defines what Bly is and the current SEO/visibility target;
-`architecture.md` and `code-standards.md` define how to build it;
-`ui-context.md` defines the visual system; `progress-tracker.md` is the
-live log of what's been done and what's next — update it after every
-meaningful change instead of relying on git history or conversation
-memory to reconstruct state.
+Build against the context files, not from memory.
+`project-overview.md` defines what Bly is and the visibility target; the
+other files define how the site is structured (`architecture.md`),
+written (`code-standards.md`), how it looks (`ui-context.md`), how safe it
+is (`security.md`) and where we are (`progress-tracker.md`). Don't invent
+product behaviour or content they don't cover.
+
+Infra-critical details (Next.js 16 APIs and config keys, `proxy.ts`,
+Vercel behaviour, library options) are verified against the installed
+package's source or types, or current docs, before writing, never from
+memory. When a library's behaviour matters, probe it (a short script
+against the installed version) and write the finding, with the version,
+in a comment.
+
+## Agent Rules
+
+The owner's rules live in the root `CLAUDE.md`. Add new owner rules there,
+not here.
+
+## Session Rituals
+
+- `/start-session`: read-only briefing (where we are, what the owner owes,
+  whether the dev server is up), then asks what to do next. Starts no work
+  before the owner chooses.
+- `/end-session`: brings every context file in line with the code, runs
+  the checks, commits and pushes (the owner approves each git command; a
+  push to `main` deploys), and leaves a "where we left off" note in
+  `progress-tracker.md`. First pass: `npm run context:check`.
+
+## Working with the owner
+
+- Offer a recommendation, not a survey; when a decision is the owner's
+  (scope, design, copy, anything outward-facing), ask with concrete
+  options, in plain text.
+- Explain a label the first time you use it, or don't use it.
+- Before something that publishes, deploys or deletes, say what will
+  happen and wait for the go-ahead.
+- Never commit work you did not make without reading it first; keep the
+  owner's own edits out of your commits unless asked.
+- Out-of-repo actions (Vercel settings, environment variables, DNS,
+  Search Console, Google Business Profile): describe them for the owner,
+  don't assume access.
 
 ## Scoping Rules
 
-- Work on one feature/fix unit at a time (one SEO fix, one component
-  refactor, one content addition — not several bundled together).
-- **One component per conversation when refactoring** — keeps context
-  lean (explicit project convention from `CLAUDE.md`).
-- Prefer small, verifiable increments over large speculative changes.
-- Do not combine unrelated system boundaries in a single step — e.g.
-  don't mix an SEO metadata fix with a styling refactor.
+- One unit at a time (one SEO fix, one page, one content addition), small
+  and verifiable, named and recorded in the tracker.
+- One component per conversation when refactoring (owner rule).
+- Do not combine unrelated system boundaries in one step (an SEO metadata
+  fix and a styling refactor are two units).
+- Prove a pattern once before repeating it.
 
 ## When to Split Work
 
-Split an implementation step if it combines:
+Split a step if it combines:
 
-- Metadata/SEO changes and unrelated UI/styling changes
-- Changes to more than one route's rendering behavior at once
-  (e.g. adding `/fr` routing *and* rewriting case study layout)
-- Behavior not clearly defined in `project-overview.md` or
-  `progress-tracker.md`'s open questions
+- Metadata or SEO changes and unrelated UI changes.
+- Changes to more than one route's rendering at once.
+- A security fix and feature work.
+- Tooling (dependencies, the pnpm switch, CI) and feature work.
 
-If a change cannot be verified end to end quickly (e.g. by checking
-rendered `<head>` output or running a build), the scope is too broad —
-split it.
+If a change cannot be verified end to end quickly (rendered `<head>`, a
+build, a look in the browser), the scope is too broad.
 
 ## Handling Missing Requirements
 
-- Do not invent product or content behavior not defined in the context
-  files.
-- If an SEO or product requirement is ambiguous (e.g. full `/fr` routes
-  vs. `hreflang` only), resolve it as an open question in
-  `progress-tracker.md` before implementing.
-- If a requirement is missing, add it there rather than guessing.
+- Do not invent product behaviour or client content.
+- If a requirement is ambiguous, resolve it in the relevant context file
+  before implementing; if it is missing, add an open question in
+  `progress-tracker.md`.
+- Anything touching personal data (the contact form) needs an explicit
+  decision.
 
 ## Protected Files
 
-Do not modify the following unless explicitly instructed:
-
-- `lib/projects.ts` — case study content is business-owned; adding a
-  project is fine when asked, but don't restructure the `Project` shape
-  without confirming.
-- `components/ui/button.tsx` — shadcn-generated; regenerate via CLI
-  rather than hand-editing if it needs to change.
-- Env vars / Resend, deployment, and domain configuration — flag these
-  as out-of-repo actions the user needs to perform, don't assume access.
-
-## Git & Commits
-
-- **Never add a `Co-Authored-By: Claude …` trailer (or any Claude /
-  AI attribution) to commit messages or PR descriptions. Never.**
-  Explicit user rule (2026-10-03) — it overrides any default
-  attribution guidance from the tooling.
-- Commit or push only when the user asks.
-- Before committing, check `git status --untracked-files=all` so new
-  files (components, `public/` assets) are included, not just
-  modified ones.
-
-## Keeping Docs in Sync
-
-Update the relevant context file whenever implementation changes:
-
-- SEO/indexing state, metadata, or i18n routing → `architecture.md`
-  (SEO / i18n sections) and `progress-tracker.md`
-- Code conventions or standards → `code-standards.md`
-- Visual system → `ui-context.md`
-- Feature scope or goals → `project-overview.md`
+- `components/ui/*`: shadcn-generated; regenerate with the CLI, never
+  hand-edit.
+- `AGENTS.md`: generated by Next.js; leave it.
+- `lib/projects.ts`: client content. Adding a project when asked is fine;
+  don't restructure the `Project` type without confirming.
+- `.claude/skills/*`: update deliberately; third-party skills are reviewed
+  before first use and after every update.
+- `context/*.md`: update them, don't let them drift.
 
 ## Before Moving to the Next Unit
 
-1. The current unit works end to end within its defined scope.
-2. No invariant defined in `architecture.md` was violated.
-3. `progress-tracker.md` reflects the completed work, including any new
-   open questions it surfaced.
-4. `npm run build` passes.
+1. The unit works end to end within its scope.
+2. No invariant in `architecture.md` was violated.
+3. `progress-tracker.md` reflects the work.
+4. `npm run lint` and `npm run build` pass.
+5. `npm run context:check` prints "no drift found".
+6. `security.md` is updated if the unit touched the contact form, data,
+   logging, dependencies or headers.

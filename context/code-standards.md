@@ -2,70 +2,86 @@
 
 ## General
 
-- Keep modules small and single-purpose — one component, one concern.
-- Fix root causes, do not layer workarounds (e.g. don't patch a metadata
-  bug with a redirect hack — fix the metadata).
-- Don't add abstractions, error handling, or config for scenarios that
-  can't happen on a static marketing site.
+- No em dash in new or edited text, comments included (owner rule,
+  `CLAUDE.md`).
+- DRY: a UI pattern or a piece of logic written twice becomes a shared
+  component or function. Look for what already does it before writing.
+- Keep modules small and single-purpose: one component, one concern.
+- Fix root causes, not symptoms (don't patch a metadata bug with a
+  redirect).
+- Don't add abstractions, error handling or config for cases a static
+  marketing site cannot have.
+- Declare every package you import in `package.json`.
+- Comments say why, not what: the reason or the probe behind a choice,
+  with its date when it was checked against a version.
 
 ## TypeScript
 
-- Strict mode throughout.
-- Avoid `any` — use the explicit types already defined in `lib/projects.ts`
-  (`Project`, bilingual `{ en, fr }` shape) rather than inventing new
-  shapes per component.
-- Validate external input (contact form) at the boundary with Zod before
-  it reaches the Resend call.
+- Strict mode everywhere. Avoid `any`: reuse the types in
+  `lib/projects.ts` (`Project`, the bilingual `{ en, fr }` shape) and
+  `lib/i18n.ts` (`Lang`) instead of inventing new shapes.
+- Run the build for every change: it type-checks, lint doesn't.
 
-## Next.js (App Router)
+## Next.js
 
-- Default to server components. Add `"use client"` only where browser
-  interactivity requires it.
-- `page.tsx` is an established exception — it's a single `"use client"`
-  file because it owns the `lang` toggle state used across every
-  section. Don't split it purely for the server/client convention; only
-  split it if a section grows unwieldy on its own terms.
-- Dynamic routes (`[slug]`, `[locale]`) use async `params` (Next.js 15+
-  requirement, project is on 16.2.4) — always `await params` before use
-  in server components; in the one "use client" exception (`page.tsx`),
-  unwrap with React's `use(params)` instead.
-- Any new route should export its own `Metadata` (or `generateMetadata`)
-  — do not rely solely on the root layout's defaults for pages that have
-  distinct content (this is a current SEO gap on `/work/[slug]`, see
-  `progress-tracker.md`).
-
-## Styling
-
-- Tailwind utility classes in JSX — this is the current convention
-  (components were migrated off inline styles). Inline `style` props are
-  reserved for truly dynamic JS-computed values only (e.g. motion
-  transforms).
-- Theme colors always via CSS var tokens (`bg-(--surface)`, etc. — the
-  Tailwind v4 canonical form, not `bg-[var(--surface)]`),
-  never hardcoded hex — tokens are defined in `app/globals.css` under
-  `:root` and `.dark` (class set by `next-themes`).
-- Border radius is intentionally sharp/minimal across the site
-  (`rounded-[1px]`, `rounded-sm`, `rounded-none` are the common values)
-  — don't introduce large radii without checking `ui-context.md`.
+- Read the guide in `node_modules/next/dist/docs/` before writing Next
+  code: version 16 changed APIs and conventions (`AGENTS.md`).
+- Server components by default; `"use client"` only where the browser
+  needs it. `app/[locale]/page.tsx` is the one client page (it reads the
+  locale with `use(params)`); don't split it just for the convention.
+- Dynamic routes (`[locale]`, `[slug]`) use async `params`: `await params`
+  in server components, `use(params)` in the client page.
+- Every page exports its own `generateMetadata` per locale (title,
+  description, canonical, hreflang, OpenGraph) from `SITE_URL`.
+- Every new page lives under `app/[locale]/`, gets both locales, and is
+  added to `app/sitemap.ts` with its `/en` alternate.
+- `poweredByHeader: false` and no browser source maps (production
+  hygiene; not yet set, see `context/security.md` A05).
 
 ## Server Actions
 
-- Validate and parse request input (Zod) before any Resend call runs.
-- Return consistent, predictable state shapes for `useActionState`
-  (progressive enhancement must keep working without JS).
+- Parse the input with its Zod schema before any other work, including
+  any Resend call.
+- Return a predictable state shape for `useActionState` so the form keeps
+  working without JavaScript.
+- Escape user input before putting it in email HTML (`escHtml` in
+  `actions/contact.ts`). Never log form fields.
 
-## Data
+## Styling
 
-- Case study / project content belongs in `lib/projects.ts` — never
-  hardcode a project's copy inside a component.
-- Per-component bilingual copy stays in that component's own
-  `const C = { en, fr }` object — don't centralize UI strings into a
-  single giant dictionary file.
+- Tailwind utility classes in JSX. Inline `style` only for values computed
+  in JavaScript (motion transforms).
+- Theme colours through CSS variable tokens in the Tailwind v4 canonical
+  form (`bg-(--surface)`, not `bg-[var(--surface)]`), never hex. Tokens
+  live in `app/globals.css` under `:root` and `.dark`.
+- Fix every canonical-class lint suggestion on touched files (owner rule).
+- Radii stay sharp (`rounded-[1px]`, `rounded-sm`, `rounded-none`); check
+  `ui-context.md` before anything larger.
+
+## Data and copy
+
+- Project content belongs in `lib/projects.ts`, never inside a component.
+- Each component keeps its bilingual copy in its own `const C = { en, fr }`
+  object; no global dictionary file.
+
+## Testing
+
+- No test suite yet. Checks are `npm run lint` and `npm run build`, plus
+  the owner's manual check in the browser. Add a runner (Vitest) when
+  there is logic worth testing beyond the contact action.
 
 ## File Organization
 
-- `app/` — routes, layout, metadata, global CSS, `robots.ts`, `sitemap.ts`
-- `components/` — hand-rolled UI; `components/ui/` reserved for
-  shadcn-generated primitives (currently just `button.tsx`)
-- `actions/` — server actions only, no UI
-- `lib/` — data + utilities (`projects.ts`, `utils.ts`)
+- `app/`: `[locale]/` pages and the root layout, plus the non-locale
+  metadata routes (`robots.ts`, `sitemap.ts`, `opengraph-image.tsx`),
+  `globals.css` and `favicon.ico`.
+- `components/`: hand-rolled sections and pages; `ui/` holds
+  shadcn-generated primitives only (never hand-edited).
+- `actions/`: server actions only, no UI.
+- `lib/`: data and utilities (`projects.ts`, `seo.ts`, `i18n.ts`,
+  `utils.ts`).
+- `hooks/`: client hooks (`use-theme-toggle.ts`).
+- `public/`: logos and `work/` screenshots.
+- `scripts/`: `check-context.mjs` (`npm run context:check`).
+- `context/`: the agent's files.
+- `.claude/skills/`: the `/start-session` and `/end-session` skills.
