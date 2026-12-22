@@ -10,6 +10,27 @@ Leave the project so the next session (`/start-session`) can resume in
 seconds: context files true to the code, checks run, a commit ready for the
 owner, and a clear note on what comes next.
 
+## 0. Pick the path, and keep it cheap
+
+Run one Bash call first:
+`git status --short; git log --oneline -5; git rev-list --left-right --count origin/main...HEAD; git diff --stat`.
+
+- **Short path**: nothing changed outside `context/`, `.claude/` and
+  `CLAUDE.md` (no app code, no `package.json`, lockfile or config). Do
+  only: update `context/progress-tracker.md` from the conversation (step
+  2c), run `npm run context:check` once and the em dash check on the
+  changed files, then commit and push (step 4) and a recap of 3 to 4
+  lines. Skip 2a's re-runs, 2b, lint, build and audit: lint's state is
+  already recorded in the tracker.
+- **Full path**: anything else. Follow steps 1 to 5.
+
+Either way:
+- Don't re-read a file already read in this conversation unless it
+  changed since; batch read-only commands into one call.
+- Work done outside this repo for the business (client quotations,
+  negotiations, amounts) never goes into a tracked file or a commit
+  message (owner, 2026-12-22).
+
 ## 1. Work out what changed this session
 
 - The conversation itself is the main source: units built, decisions

@@ -29,7 +29,11 @@ not here.
 - `/end-session`: brings every context file in line with the code, runs
   the checks, commits and pushes (the owner approves each git command; a
   push to `main` deploys), and leaves a "where we left off" note in
-  `progress-tracker.md`. First pass: `npm run context:check`.
+  `progress-tracker.md`. First pass: `npm run context:check`. A short
+  path (tracker, drift check, em dash check, commit) applies when only
+  docs or agent files changed; the full path when app code, dependencies
+  or config changed. Business work outside the repo (client quotations)
+  is never written to tracked files or commits.
 
 ## Working with the owner
 
