@@ -139,6 +139,12 @@ Update this file after every meaningful implementation change.
     per video episode (video, key figures, sources), as content depth for
     SEO and the link target of the LinkedIn posts. Decide once the first
     episodes are published.
+11. **Start-up management tool** (owner's request, 2026-12-13, not
+    scoped): an internal app behind a login to run Bly (clients, quotes
+    and invoices with numbering and PDF, documents; projects and finances
+    later). Agent's recommendation, not decided: its own app (e.g.
+    `app.blyanalytics.com`), not inside this static marketing site.
+    Scoping questions open (Open Questions). Own session.
 
 ## Open Questions
 
@@ -148,6 +154,9 @@ Update this file after every meaningful implementation change.
   registry, partner sites) that only need a link added?
 - Contact form: keep the auto-reply to the sender (it is what makes the
   form abusable, A04) or drop it?
+- Start-up management tool (Next Up 11): who logs in (owner only, or
+  co-founders and partners)? Which modules first (suggested: clients,
+  quotes and invoices)? Hosted on Vercel or the owner's VPS?
 
 ## Architecture Decisions
 
@@ -192,13 +201,11 @@ Update this file after every meaningful implementation change.
 
 - Start each session with `/start-session` and end it with
   `/end-session`. Both are project skills in `.claude/skills/`.
-- Last session ended 2026-12-10 (evening): recorded the header grades
-  and the static-CSP decision, then started the RGPH-3 video series in
-  `../bly-rgph3-videos` (no change to the site's code). Owed: the CSP
-  click-through on production; the auto-reply question blocks Next Up 1.
-  The owner plans to continue with the video scenes: open a Claude Code
-  session in `../bly-rgph3-videos` (its `CLAUDE.md`, skills and
-  `PROGRESS.md` load there), not in this repo.
+- Last session ended 2026-12-22: no change to the site's code. Owed:
+  the CSP click-through on production; the auto-reply question still
+  blocks Next Up 1. The start-up management tool (Next Up 11) waits on
+  its scoping answers. RGPH-3 video scenes continue in a session opened
+  in `../bly-rgph3-videos`, not in this repo.
 - Before testing: the owner runs `npm run dev` (port 3000). `.env` needs
   `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` for the
   contact form.
@@ -217,3 +224,9 @@ Update this file after every meaningful implementation change.
   - `git push` from Git Bash fails ("could not read Username", no tty for
     the credential prompt). Push from PowerShell (`git push origin main`),
     which uses the saved Windows credentials (2026-12-10).
+  - No `python` on the PATH: Python is the owner's Anaconda
+    (`~/anaconda3/python.exe`, openpyxl 3.0.9). Without an activated
+    env, Pillow fails to load its DLLs: prepend `~/anaconda3`,
+    `Library/mingw-w64/bin`, `Library/usr/bin` and `Library/bin` to
+    `PATH` for the command. PDFs come from LibreOffice
+    (`soffice --headless --convert-to pdf`).
