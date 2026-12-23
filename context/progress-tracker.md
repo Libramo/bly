@@ -103,7 +103,10 @@ Update this file after every meaningful implementation change.
   passes the supply-chain checks; lint unchanged (the same 10
   pre-existing problems), build passes, `pnpm audit --prod` 7 (3 newly
   counted Babel build-tool advisories, accepted in `security.md` A06).
-  CLAUDE.md, context files, skills and README now say pnpm.
+  CLAUDE.md, context files, skills and README now say pnpm. Committed
+  `35bfa62`; Vercel preview of the branch built with pnpm 12.28.0 (owner
+  read the log, Corepack variable set), then fast-forwarded into `main`
+  and pushed.
 
 ## In Progress
 
@@ -112,11 +115,9 @@ Update this file after every meaningful implementation change.
   real submission arrives, no email to the typed address), then the
   Vercel firewall rate-limit rule (`security.md` A04), then a test that a
   6th submission in 10 minutes gets a 429.
-- pnpm switch (2026-12-23): owner adds `ENABLE_EXPERIMENTAL_COREPACK=1`
-  in Vercel (Production and Preview) and checks the Node.js version is
-  24.x or lower; then the `chore/pnpm` branch is pushed for a preview
-  build (log must show pnpm 12.28.0 and a passing install), then merged
-  into `main` and pushed (production).
+- pnpm switch (2026-12-23, in production): owner checks the production
+  build log also shows pnpm 12.28.0. The `chore/pnpm` branch can then be
+  deleted (local and on GitHub).
 - Quote form UI polish, deferred by the owner (2026-12-23) to a later UI
   pass with skills the owner will provide: text size (16px inputs and
   14px bold labels feel bigger than the old form; option: 14px from `sm`
@@ -154,8 +155,7 @@ Update this file after every meaningful implementation change.
    rule): about 125 in `lib/projects.ts`, `components/`, `app/`, `lib/seo.ts`
    and `actions/contact.ts`. Copy change, so the owner reviews the French
    wording.
-6. **pnpm switch**: done 2026-12-23 (Completed); only the Vercel preview
-   check and the merge remain (In Progress).
+6. **pnpm switch**: done 2026-12-23 (Completed).
 7. **Accessibility pass** (`ui-context.md` → Accessibility): `<main>` and a
    skip link on every page, reduced-motion support for entrances and
    magnetic effects, French `aria-label`s on French pages.
