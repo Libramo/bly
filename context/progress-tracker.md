@@ -84,7 +84,30 @@ Update this file after every meaningful implementation change.
   off, skills copied locally); Episode 0 voice-over generated with
   ElevenLabs (owner's cloned voice) and approved. Not a git repo yet.
 
+- 2026-12-23, Quote form + contact-form protection (`security.md` A04):
+  the 3-field contact form became a "Demander un devis" form (name,
+  email, company, phone, need, subject, budget with a USD/EUR/FDJ toggle,
+  timeline, description) with options in `lib/quote-options.ts`; section
+  stacked above a full-width card; auto-reply removed; honeypot; the
+  action now checks Resend's returned `error`; localized field errors;
+  `--field-border` and `--danger` tokens. Lint clean on touched files,
+  build passes, pages still static, production audit unchanged (5
+  accepted). Committed and pushed without a local browser check (owner's
+  choice, form first, pnpm switch after).
+
 ## In Progress
+
+- Quote form (2026-12-23, pushed): owner's check on production owed
+  (`/contact`, `/en/contact`, homepage; light and dark; phone width; one
+  real submission arrives, no email to the typed address), then the
+  Vercel firewall rate-limit rule (`security.md` A04), then a test that a
+  6th submission in 10 minutes gets a 429.
+- Next unit this session: pnpm switch (Next Up 6), its own commit.
+- Quote form UI polish, deferred by the owner (2026-12-23) to a later UI
+  pass with skills the owner will provide: text size (16px inputs and
+  14px bold labels feel bigger than the old form; option: 14px from `sm`
+  up, 16px kept on phones for iOS zoom) and layout (back aside: 1/3
+  sticky heading + 2/3 form keeps the two-column field grid).
 
 - Owed by the owner: a browser click-through of production with the
   console open, looking for CSP errors (headers unit, `0544cc2`).
@@ -100,10 +123,9 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-1. **Security fixes** (`security.md`, findings log; dependency upgrades
-   and headers done and graded 2026-12-10): contact-form abuse protection
-   (honeypot + rate limit, or BotID/Turnstile). Blocked on the open
-   question about the auto-reply.
+1. **Security fixes** (`security.md`, findings log): contact-form abuse
+   protection is in code (2026-12-23, In Progress); what remains is the
+   Vercel firewall rate-limit rule, set by the owner after the deploy.
 2. **Search Console**: request indexing for `/en`, `/services`,
    `/en/services`, `/contact`, `/en/contact`, `/work`, `/en/work` and every
    `/work/{slug}` in both locales. Then check the coverage report: has the
@@ -152,14 +174,24 @@ Update this file after every meaningful implementation change.
   cover both `www` and the bare domain?
 - Besides fdjh.org and rnph.org, are there existing mentions (a business
   registry, partner sites) that only need a link added?
-- Contact form: keep the auto-reply to the sender (it is what makes the
-  form abusable, A04) or drop it?
 - Start-up management tool (Next Up 11): who logs in (owner only, or
   co-founders and partners)? Which modules first (suggested: clients,
   quotes and invoices)? Hosted on Vercel or the owner's VPS?
 
 ## Architecture Decisions
 
+- 2026-12-22, Contact form sends no auto-reply to the sender (owner): it
+  let anyone send Bly-branded emails to any typed address (A04). The
+  on-page success message is the confirmation. Abuse protection is a
+  honeypot plus a per-IP rate limit, so no third-party script and no CSP
+  change.
+- 2026-12-23, Quote form replaces the contact form everywhere (owner):
+  one form, Bly's own style (layout from the owner's reference, not its
+  rounded look), reply time "48 à 72 heures", budget brackets in USD with
+  a USD/EUR/FDJ toggle on fixed rates (FDJ peg 177.721 exact, EUR 0.93
+  approximate and marked "≈"; no live-rate API, so no third-party call).
+  Rate limit as a Vercel firewall rule on the server action name, not
+  code (no store needed, allowed on Hobby).
 - 2026-12-10, RGPH-3 videos live in their own folder,
   `../bly-rgph3-videos`, not in this app (owner): different tooling
   (HyperFrames, ElevenLabs) and no reason to touch the deployed site.
@@ -202,8 +234,8 @@ Update this file after every meaningful implementation change.
 - Start each session with `/start-session` and end it with
   `/end-session`. Both are project skills in `.claude/skills/`.
 - Last session ended 2026-12-22: no change to the site's code. Owed:
-  the CSP click-through on production; the auto-reply question still
-  blocks Next Up 1. The start-up management tool (Next Up 11) waits on
+  the CSP click-through on production. Auto-reply question answered
+  2026-12-22 (drop it), so Next Up 1 is unblocked. The start-up management tool (Next Up 11) waits on
   its scoping answers. RGPH-3 video scenes continue in a session opened
   in `../bly-rgph3-videos`, not in this repo.
 - Before testing: the owner runs `npm run dev` (port 3000). `.env` needs

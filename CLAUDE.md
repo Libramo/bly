@@ -43,9 +43,10 @@ card, event flyer) built from the same brand tokens, outside the app.
   (`AGENTS.md`, `components/ui/`). Check with
   `LC_ALL=C.UTF-8 grep -rnP '\x{2014}' --exclude-dir=node_modules --exclude-dir=.next .`
   (also look for `&mdash;`) before committing.
-- Personal data: the contact form (name, email, message) is the only
-  personal data. It is relayed by email through Resend, never stored, and
-  never written to logs.
+- Personal data: the contact (quote request) form is the only personal
+  data: name, email, company, phone and the project details. It is
+  relayed by email through Resend, never stored, and never written to
+  logs.
 - Content: never invent client facts, figures or claims. Case-study copy
   comes only from the client's live site or from the owner. Never state
   the team's headcount (the site says "small team" on purpose).

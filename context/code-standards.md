@@ -49,6 +49,11 @@
   working without JavaScript.
 - Escape user input before putting it in email HTML (`escHtml` in
   `actions/contact.ts`). Never log form fields.
+- A `"use server"` file exports only async functions (and types): shared
+  constants go in `lib/` (e.g. `HONEYPOT_FIELD` in `lib/quote-options.ts`).
+- Return error field names, not messages: the client shows them in the
+  page's language. Resend's `send` returns `{ error }` and does not throw:
+  check it.
 
 ## Styling
 
@@ -81,8 +86,8 @@
 - `components/`: hand-rolled sections and pages; `ui/` holds
   shadcn-generated primitives only (never hand-edited).
 - `actions/`: server actions only, no UI.
-- `lib/`: data and utilities (`projects.ts`, `seo.ts`, `i18n.ts`,
-  `utils.ts`).
+- `lib/`: data and utilities (`projects.ts`, `quote-options.ts`, `seo.ts`,
+  `i18n.ts`, `utils.ts`).
 - `hooks/`: client hooks (`use-theme-toggle.ts`).
 - `public/`: logos and `work/` screenshots.
 - `scripts/`: `check-context.mjs` (`npm run context:check`).

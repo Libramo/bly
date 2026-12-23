@@ -14,8 +14,8 @@
 | Theme | `next-themes` (`attribute="class"`) | Light/dark, no-flash script |
 | Fonts | DM Sans + DM Serif Display via `next/font/google` | Downloaded at build time, served from the site |
 | Animation | `motion/react` | Entrances, magnetic buttons, language-swap transitions |
-| Email | Resend | Contact notification + auto-reply |
-| Validation | Zod v4 | Contact form input |
+| Email | Resend | Quote-request notification to Bly (no auto-reply) |
+| Validation | Zod v4 | Quote form input |
 | Tests | None yet | Lint + build are the checks |
 
 ## Package Management
@@ -56,9 +56,16 @@
   `scriptProps.type` on the client only, so the layout remount on a
   language switch doesn't trigger React's "Encountered a script tag"
   warning. Never wrap a page in a second provider.
-- `actions/contact.ts`: the only server action. Validates with Zod, then
-  sends two emails through Resend.
-- `lib/`: `projects.ts` (single source of truth for project content),
+- `actions/contact.ts`: the only server action (`submitContact`, the
+  quote form). Drops honeypot hits, validates with Zod, then sends one
+  notification email to Bly through Resend. A Vercel firewall rule
+  rate-limits it by name (`actions/contact.ts#submitContact`): renaming
+  the file or the function disables the limit until the rule is updated.
+- `components/contact-form.tsx`: the quote form ("Demander un devis"),
+  used by `ContactSection` on `/` and `/contact`.
+- `lib/`: `quote-options.ts` (the form's need, budget and timeline
+  options, the USD/EUR/DJF bracket labels, the honeypot field name),
+  `projects.ts` (single source of truth for project content),
   `seo.ts` (`SITE_URL`, `getSiteMetadata(locale)`, `organizationJsonLd`),
   `i18n.ts` (`Lang`, `LOCALES`, `DEFAULT_LOCALE`, `localizedHref`,
   `otherLocale`, `stripLocalePrefix`), `utils.ts` (`cn`).
@@ -112,7 +119,7 @@ All pages exist in both locales: French at the path shown, English under
 ## Storage Model
 
 - None. Content is static: `lib/projects.ts` and per-component copy
-  objects. Contact submissions are relayed by email, never stored.
+  objects. Quote requests are relayed by email, never stored.
 - Settings: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` in a
   git-ignored `.env` locally and in the Vercel project settings.
 

@@ -19,6 +19,9 @@
   --toggle-active: #1a1a1a;
   --toggle-thumb: #ffffff;
   --toggle-icon: #1a1a1a;
+  /* Form controls: 3:1 against --surface (WCAG 1.4.11), unlike --border */
+  --field-border: #949089;
+  --danger: #c0392b;
 }
 
 .dark {
@@ -36,6 +39,8 @@
   --toggle-active: #ddd8ce;
   --toggle-thumb: #0b0b0b;
   --toggle-icon: #ddd8ce;
+  --field-border: #666666;
+  --danger: #ff6b6b;
 }
 
 /* ── Base ── */

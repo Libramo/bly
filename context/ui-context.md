@@ -31,10 +31,15 @@
 | Toggle active | `--toggle-active` | `#1a1a1a` | `#ddd8ce` |
 | Toggle thumb | `--toggle-thumb` | `#ffffff` | `#0b0b0b` |
 | Toggle icon | `--toggle-icon` | `#1a1a1a` | `#ddd8ce` |
+| Form control border | `--field-border` | `#949089` | `#666666` |
+| Error text and border | `--danger` | `#c0392b` | `#ff6b6b` |
 
 - Contrast: `--muted-2` (`#999` on `#f9f8f6`, `#444` on `#0b0b0b`) is below
   WCAG AA for text; use it only for decoration or large text. Check the
   ratio before using any token for small text.
+- `--border` is for hairlines and cards, too faint for form controls:
+  inputs and selects use `--field-border` (3:1 against `--surface`, WCAG
+  1.4.11). `--danger` is at least 5:1 on `--surface` in both themes.
 
 ## Typography
 
@@ -82,6 +87,14 @@ Sharp and minimal, not a rounded design language.
 - **Live preview hover card**: on links to live products (hero "Livré
   pour" line, "Voir le site en ligne ↗"), a 280px screenshot in a minimal
   browser frame fades in after 250ms; fine pointers only, never on touch.
+- **Quote form** (`/` and `/contact`, `ContactSection`): the section
+  heading and the direct email sit above a full-width card ("Formulaire /
+  Demander un devis", reply time on the right), a two-column field grid
+  that stacks on phones, and a footer with the privacy line and the
+  submit button. Labels above fields, required fields marked `*` plus a
+  screen-reader "(obligatoire)". The budget field has a USD / EUR / FDJ
+  toggle that relabels the brackets (`lib/quote-options.ts`). Errors are
+  localized in the form and focus moves to the first invalid field.
 - **Service cards**: 1px grid gap over a `var(--border)` background,
   giving hairline dividers.
 - **Entrances**: `FadeUp` on scroll for every major section.

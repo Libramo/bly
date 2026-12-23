@@ -6,9 +6,10 @@
 > `Not yet implemented`.
 >
 > Current state (2026-12-10): public marketing site on Vercel, no database
-> and no accounts. The only personal data is the contact form, relayed by
-> email and never stored. Highest open item: no abuse protection on the
-> contact form (A04). The critical Next.js advisory (A06) is fixed and
+> and no accounts. The only personal data is the quote (contact) form,
+> relayed by email and never stored. Highest open item: the contact
+> form's rate limit (A04, a Vercel firewall rule the owner sets; the
+> honeypot and the removal of the auto-reply are in the code). The critical Next.js advisory (A06) is fixed and
 > live (`next` 16.4.6); security headers (A05) are live and graded (SSL
 > Labs A+, securityheaders.com A, Mozilla Observatory B+, accepted).
 
@@ -33,7 +34,9 @@
 
 - **Status**: Protected
 - The contact action parses every field with Zod before any other work
-  (length limits on name and message, email format, `lang` enum).
+  (length limits on every text field, email format, a character set for
+  the phone, and the need, budget, currency and timeline restricted to
+  the values in `lib/quote-options.ts`).
 - Form values are escaped with `escHtml` before they go into the email
   HTML (it does not escape `'`; every attribute that takes user input uses
   double quotes, keep it that way). Emails go through the Resend API
@@ -42,13 +45,24 @@
 
 ## A04, Insecure Design
 
-- **Status**: Vulnerable
-- The contact form has no rate limit, CAPTCHA or honeypot. Anyone can
-  submit it repeatedly, and each submission sends an auto-reply to the
-  email address typed in the form, with the typed name in it: the form can
-  be used to send Bly-branded emails to arbitrary addresses and to burn
-  the Resend quota. Fix: a honeypot field plus a per-IP rate limit, or
-  Vercel BotID / Turnstile; consider dropping the auto-reply.
+- **Status**: Partial (Protected once the firewall rule below is live)
+- Found 2026-12-10: no rate limit, CAPTCHA or honeypot, and each
+  submission sent an auto-reply to the typed address with the typed name
+  in it, so the form could send Bly-branded emails to anyone and burn the
+  Resend quota.
+- Fixed in code (2026-12-23, owner's decision of 2026-12-22): the
+  auto-reply is gone (the only email goes to Bly, the on-page message is
+  the confirmation); a honeypot field (`HONEYPOT_FIELD`,
+  `lib/quote-options.ts`) gets a fake success and sends nothing. No
+  third-party script, so no CSP change.
+- Rate limit: a Vercel WAF rate-limit rule, set by the owner in the
+  dashboard (Firewall): condition "Server Action Name" =
+  `actions/contact.ts#submitContact` (needs Next.js 15.5+), key IP, fixed
+  window, 5 requests per 10 minutes, action 429. Allowed on Hobby (1
+  rate-limit rule among 3 custom rules). Counters are per region, so the
+  limit is approximate; matching on a server action name runs after the
+  proxy (Vercel docs, read 2026-12-23). Renaming the file or the function
+  silently disables the rule.
 
 ## A05, Security Misconfiguration
 
@@ -129,8 +143,11 @@
 ## A09, Security Logging and Monitoring Failures
 
 - **Status**: Partial
-- The contact action logs only the Resend error on failure
-  (`console.error("[contact action]", err)`), never the form fields.
+- The contact action logs only the Resend error name or message on
+  failure (`console.error("[contact action]", …)`), never the form
+  fields. Since 2026-12-23 it checks the `error` Resend returns (the SDK
+  does not throw), so a failed send shows an error instead of a false
+  success.
   Vercel keeps runtime logs. No alerting: a broken contact form (e.g. an
   expired Resend key) goes unnoticed until someone notices missing leads.
 
@@ -149,5 +166,6 @@
 | 2026-12-10 | A06 | `zod` < 4.6.6 memory exhaustion advisory | High | Fixed | Pinned `zod` 4.6.7 (2026-12-10) |
 | 2026-12-10 | A06 | `shadcn` CLI in `dependencies` pulls most advisories into the production audit | Low | Fixed | Moved to `devDependencies` (2026-12-10) |
 | 2026-12-10 | A06 | Residual: `source-map-js`, `baseline-browser-mapping` (inside `next`), `uuid` (via `resend` → `svix`) | High / Moderate | Accepted | Build-time or unreached code paths; recheck at each dependency session |
-| 2026-12-10 | A04 | Contact form has no rate limit or bot protection; the auto-reply goes to any typed address | Medium | Open | Honeypot + rate limit, or BotID/Turnstile |
+| 2026-12-10 | A04 | Contact form has no rate limit or bot protection; the auto-reply goes to any typed address | Medium | Partial | Auto-reply removed and honeypot added (2026-12-23); per-IP rate limit is a Vercel firewall rule the owner sets (A04) |
+| 2026-12-23 | A09 | Contact action ignored the `error` returned by Resend: a failed send showed "Message sent" | Low | Fixed | `error` checked, generic error shown (2026-12-23) |
 | 2026-12-10 | A05 | No security headers besides HSTS; `poweredByHeader` not disabled | Medium | Fixed | `headers()` + `poweredByHeader: false` in `next.config.ts` (`0544cc2`, live 2026-12-10); graded A+ / A / B+, accepted (static pages, no nonces) |
