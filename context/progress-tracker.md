@@ -115,9 +115,9 @@ Update this file after every meaningful implementation change.
   real submission arrives, no email to the typed address), then the
   Vercel firewall rate-limit rule (`security.md` A04), then a test that a
   6th submission in 10 minutes gets a 429.
-- pnpm switch (2026-12-23, in production): owner checks the production
-  build log also shows pnpm 12.28.0. The `chore/pnpm` branch can then be
-  deleted (local and on GitHub).
+- pnpm switch (2026-12-23, in production, deploy completed, `/contact`
+  answers 200): owner checks the production build log also shows pnpm
+  12.28.0. The `chore/pnpm` branch is deleted (local and GitHub).
 - Quote form UI polish, deferred by the owner (2026-12-23) to a later UI
   pass with skills the owner will provide: text size (16px inputs and
   14px bold labels feel bigger than the old form; option: 14px from `sm`
@@ -253,11 +253,17 @@ Update this file after every meaningful implementation change.
 
 - Start each session with `/start-session` and end it with
   `/end-session`. Both are project skills in `.claude/skills/`.
-- Last session ended 2026-12-22: no change to the site's code. Owed:
-  the CSP click-through on production. Auto-reply question answered
-  2026-12-22 (drop it), so Next Up 1 is unblocked. The start-up management tool (Next Up 11) waits on
-  its scoping answers. RGPH-3 video scenes continue in a session opened
-  in `../bly-rgph3-videos`, not in this repo.
+- Last session ended 2026-12-23: quote form (`a33ed2f`) and pnpm switch
+  (`35bfa62`, `883414b`) both live. Owed by the owner: the quote form
+  check on production with one real request; the Vercel firewall
+  rate-limit rule and its 429 test (then mark A04 Protected in
+  `security.md`); the production build log showing pnpm 12.28.0; SSL
+  Labs, securityheaders.com and Mozilla Observatory on the live URL; the
+  CSP click-through. Form UI polish waits for the owner's UI skills. The
+  start-up management tool (Next Up 11) waits on its scoping answers.
+  RGPH-3 video scenes continue in `../bly-rgph3-videos`.
+- pnpm only since 2026-12-23 (`pnpm dev`, `pnpm add`): an `npm install`
+  would bring back a `package-lock.json`; delete it if one ever appears.
 - Before testing: the owner runs `pnpm dev` (port 3000). `.env` needs
   `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` for the
   contact form.
