@@ -67,7 +67,7 @@ Sharp and minimal, not a rounded design language.
 - Mostly hand-rolled. shadcn/ui is configured (`components.json`, style
   `radix-nova`, base colour `neutral`, icons `lucide`) with one generated
   primitive, `components/ui/button.tsx`. Need a new primitive: use the
-  shadcn CLI (`npx shadcn add …`), don't hand-write it in `ui/`.
+  shadcn CLI (`pnpm dlx shadcn add …`), don't hand-write it in `ui/`.
 - Icons: prefer `lucide-react` for new icons (some existing ones are
   inline SVGs).
 

@@ -1,7 +1,7 @@
 ---
 name: end-session
 description: End-of-session wrap-up for Bly Analytics (the blyanalytics.com site). Brings every context file in line with the code (mechanical drift check + re-reading the docs for every area touched), runs the checks, commits and pushes (the owner approves each git command; a push to main deploys), and leaves a "where we left off" note for /start-session. Use when the owner types /end-session, or says they want to stop, end or wrap up the session ("on s'arrête", "I'm done for today").
-allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git log:*), Bash(git diff:*), Bash(git rev-list:*), Bash(curl -s:*), Bash(node -e:*), Bash(npm run context:check:*), Bash(npm run lint:*), Bash(npm run build:*), Bash(npm audit:*)
+allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git log:*), Bash(git diff:*), Bash(git rev-list:*), Bash(curl -s:*), Bash(node -e:*), Bash(pnpm context:check:*), Bash(pnpm lint:*), Bash(pnpm build:*), Bash(pnpm audit:*)
 ---
 
 # End of session
@@ -18,7 +18,7 @@ Run one Bash call first:
 - **Short path**: nothing changed outside `context/`, `.claude/` and
   `CLAUDE.md` (no app code, no `package.json`, lockfile or config). Do
   only: update `context/progress-tracker.md` from the conversation (step
-  2c), run `npm run context:check` once and the em dash check on the
+  2c), run `pnpm context:check` once and the em dash check on the
   changed files, then commit and push (step 4) and a recap of 3 to 4
   lines. Skip 2a's re-runs, 2b, lint, build and audit: lint's state is
   already recorded in the tracker.
@@ -49,7 +49,7 @@ never invent behaviour or decisions that were not actually made.
 
 Three passes, in order:
 
-**a. Mechanical check.** `npm run context:check`
+**a. Mechanical check.** `pnpm context:check`
 (`scripts/check-context.mjs`): paths named in the context files that no
 longer exist, pages the docs never mention, folders missing from
 `code-standards.md` → File Organization, unmentioned scripts. Fix every
@@ -89,11 +89,11 @@ In `context/progress-tracker.md`:
 
 ## 3. Run the checks (read-only for services)
 
-- `npm run context:check` again (must print "no drift found") and
-  `npm run lint` always. Fix canonical-class suggestions on touched files
+- `pnpm context:check` again (must print "no drift found") and
+  `pnpm lint` always. Fix canonical-class suggestions on touched files
   (owner rule).
-- `npm run build` when app code, routes or dependencies changed.
-- `npm audit --omit=dev` when dependencies changed; record new findings in
+- `pnpm build` when app code, routes or dependencies changed.
+- `pnpm audit --prod` when dependencies changed; record new findings in
   `security.md`.
 - The em dash check from `CLAUDE.md`, on the files changed this session.
 - If anything fails, report it plainly and record it under In Progress.

@@ -122,10 +122,22 @@
   - `uuid` < 11.1.1 (moderate) through `resend` → `svix`: the advisory
     needs v3/v5/v6 called with a caller-supplied buffer, which the contact
     action never does. Recheck when `resend` updates `svix`.
-- No automatic audit (no CI). Run `npm audit --omit=dev` at every
+- After the pnpm switch (2026-12-23), `pnpm audit --prod`: 7 findings (1
+  low, 3 moderate, 3 high), the same installed versions as under npm.
+  pnpm installs optional peers, so `@babel/core` (an optional peer of
+  `styled-jsx`, inside `next`) now counts as production and brings 3
+  advisories npm counted as dev: `@babel/core` <= 7.29.0 (low),
+  `browserslist` <= 4.28.6 (high, reported twice), `semver` < 6.3.2
+  (moderate). Accepted: Babel only runs in Next's build tooling, the site
+  doesn't use styled-jsx, and none of it is reached by visitors. Recheck
+  at the next `next` upgrade.
+- No automatic audit (no CI). Run `pnpm audit --prod` at every
   `/end-session` that touches dependencies.
 - New dependencies: version and release age checked, install scripts
-  reviewed, a release under two weeks old not taken (owner rule).
+  reviewed, a release under two weeks old not taken (owner rule). Since
+  2026-12-23 pnpm enforces both: `minimumReleaseAge: 20160` (14 days) and
+  `allowBuilds` in `pnpm-workspace.yaml` (an unreviewed install script
+  fails the install).
 
 ## A07, Identification and Authentication Failures
 
@@ -135,7 +147,10 @@
 ## A08, Software and Data Integrity Failures
 
 - **Status**: Partial
-- `package-lock.json` is committed and Vercel installs from it. No CI, so
+- `pnpm-lock.yaml` is committed and Vercel installs from it with the
+  pinned pnpm (Corepack). The lockfile also records the pnpm release
+  itself, and pnpm checks it against its supply-chain policies
+  (release age, build scripts) on every install. No CI, so
   nothing blocks a push to `main` (lint, build, audit run only when
   someone runs them). No third-party scripts on the pages; the JSON-LD
   script is inline data.
@@ -167,5 +182,6 @@
 | 2026-12-10 | A06 | `shadcn` CLI in `dependencies` pulls most advisories into the production audit | Low | Fixed | Moved to `devDependencies` (2026-12-10) |
 | 2026-12-10 | A06 | Residual: `source-map-js`, `baseline-browser-mapping` (inside `next`), `uuid` (via `resend` → `svix`) | High / Moderate | Accepted | Build-time or unreached code paths; recheck at each dependency session |
 | 2026-12-10 | A04 | Contact form has no rate limit or bot protection; the auto-reply goes to any typed address | Medium | Partial | Auto-reply removed and honeypot added (2026-12-23); per-IP rate limit is a Vercel firewall rule the owner sets (A04) |
+| 2026-12-23 | A06 | Under pnpm, `styled-jsx`'s optional peer `@babel/core` counts as production: `@babel/core`, `browserslist`, `semver` advisories | Low / High / Moderate | Accepted | Build tooling only, same versions as under npm; recheck at the next `next` upgrade |
 | 2026-12-23 | A09 | Contact action ignored the `error` returned by Resend: a failed send showed "Message sent" | Low | Fixed | `error` checked, generic error shown (2026-12-23) |
 | 2026-12-10 | A05 | No security headers besides HSTS; `poweredByHeader` not disabled | Medium | Fixed | `headers()` + `poweredByHeader: false` in `next.config.ts` (`0544cc2`, live 2026-12-10); graded A+ / A / B+, accepted (static pages, no nonces) |

@@ -94,6 +94,16 @@ Update this file after every meaningful implementation change.
   build passes, pages still static, production audit unchanged (5
   accepted). Committed and pushed without a local browser check (owner's
   choice, form first, pnpm switch after).
+- 2026-12-23, pnpm switch (Next Up 6), on branch `chore/pnpm`: pnpm
+  12.28.0 pinned in `packageManager` (12.29+ under two weeks old);
+  `pnpm-lock.yaml` made with `pnpm import` from `package-lock.json` (same
+  versions, checked package by package), `package-lock.json` removed;
+  `pnpm-workspace.yaml` with `minimumReleaseAge: 20160` and `allowBuilds`
+  (`msw`, `unrs-resolver`: false). `pnpm install --frozen-lockfile`
+  passes the supply-chain checks; lint unchanged (the same 10
+  pre-existing problems), build passes, `pnpm audit --prod` 7 (3 newly
+  counted Babel build-tool advisories, accepted in `security.md` A06).
+  CLAUDE.md, context files, skills and README now say pnpm.
 
 ## In Progress
 
@@ -102,7 +112,11 @@ Update this file after every meaningful implementation change.
   real submission arrives, no email to the typed address), then the
   Vercel firewall rate-limit rule (`security.md` A04), then a test that a
   6th submission in 10 minutes gets a 429.
-- Next unit this session: pnpm switch (Next Up 6), its own commit.
+- pnpm switch (2026-12-23): owner adds `ENABLE_EXPERIMENTAL_COREPACK=1`
+  in Vercel (Production and Preview) and checks the Node.js version is
+  24.x or lower; then the `chore/pnpm` branch is pushed for a preview
+  build (log must show pnpm 12.28.0 and a passing install), then merged
+  into `main` and pushed (production).
 - Quote form UI polish, deferred by the owner (2026-12-23) to a later UI
   pass with skills the owner will provide: text size (16px inputs and
   14px bold labels feel bigger than the old form; option: 14px from `sm`
@@ -114,7 +128,7 @@ Update this file after every meaningful implementation change.
 - RGPH-3 video series (marketing, outside this repo, in
   `../bly-rgph3-videos`): Episode 0 voice-over generated and approved;
   scenes not built yet. Its own state is in that folder's `PROGRESS.md`.
-- `npm run lint` fails (pre-existing, not from this session): 3 React
+- `pnpm lint` fails (pre-existing, not from this session): 3 React
   Compiler `set-state-in-effect` errors (`components/footer-section.tsx`,
   `components/navbar.tsx`, `hooks/use-theme-toggle.ts`) and 7 unused-import
   warnings (`app/[locale]/page.tsx`, `components/hero-section.tsx`,
@@ -140,9 +154,8 @@ Update this file after every meaningful implementation change.
    rule): about 125 in `lib/projects.ts`, `components/`, `app/`, `lib/seo.ts`
    and `actions/contact.ts`. Copy change, so the owner reviews the French
    wording.
-6. **pnpm switch** (owner's standard): `packageManager` pin,
-   `pnpm-lock.yaml` instead of `package-lock.json`, check Vercel picks it
-   up. Tooling unit on its own.
+6. **pnpm switch**: done 2026-12-23 (Completed); only the Vercel preview
+   check and the merge remain (In Progress).
 7. **Accessibility pass** (`ui-context.md` → Accessibility): `<main>` and a
    skip link on every page, reduced-motion support for entrances and
    magnetic effects, French `aria-label`s on French pages.
@@ -179,6 +192,13 @@ Update this file after every meaningful implementation change.
   quotes and invoices)? Hosted on Vercel or the owner's VPS?
 
 ## Architecture Decisions
+
+- 2026-12-23, pnpm replaces npm (owner's standard), run on Vercel through
+  Corepack (owner): without it Vercel picks pnpm 9 or 10 from the
+  lockfile and ignores `packageManager`. The two-week rule and the
+  install-script review are now enforced by pnpm itself
+  (`pnpm-workspace.yaml`). Validated on a branch preview build before
+  `main`.
 
 - 2026-12-22, Contact form sends no auto-reply to the sender (owner): it
   let anyone send Bly-branded emails to any typed address (A04). The
@@ -238,7 +258,7 @@ Update this file after every meaningful implementation change.
   2026-12-22 (drop it), so Next Up 1 is unblocked. The start-up management tool (Next Up 11) waits on
   its scoping answers. RGPH-3 video scenes continue in a session opened
   in `../bly-rgph3-videos`, not in this repo.
-- Before testing: the owner runs `npm run dev` (port 3000). `.env` needs
+- Before testing: the owner runs `pnpm dev` (port 3000). `.env` needs
   `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` for the
   contact form.
 - The detailed history of sessions 1 to 8 (before 2026-12-10) is in git:

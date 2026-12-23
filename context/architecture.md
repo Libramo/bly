@@ -7,7 +7,7 @@
 
 | Layer | Technology | Role |
 | --- | --- | --- |
-| Package manager | npm (`package-lock.json`) | Installs. pnpm switch planned (tracker, Next Up) |
+| Package manager | pnpm 12.28.0 (`pnpm-lock.yaml`), Corepack on Vercel | Installs, release-age and build-script policy |
 | Framework | Next.js 16.4.6 (App Router) + React 19.2 + TypeScript strict | Routing, rendering, metadata and SEO APIs |
 | Styling | Tailwind CSS v4 + CSS custom properties | Utility classes for layout, `var(--*)` tokens for theme |
 | UI kit | shadcn/ui (`radix-nova` style), mostly hand-rolled | Only `components/ui/button.tsx` is generated |
@@ -20,10 +20,28 @@
 
 ## Package Management
 
-- npm, `package-lock.json` committed. Never add a second lockfile.
+- pnpm, pinned with `"packageManager": "pnpm@12.28.0"` in `package.json`
+  (switched from npm 2026-12-23). `pnpm-lock.yaml` is committed and is the
+  only lockfile: never run `npm install` or `npx`. A different global pnpm
+  downloads and runs the pinned one (`pmOnFail: download`, the default),
+  and pnpm 12 records it in a leading section of `pnpm-lock.yaml`.
+- Vercel: picks pnpm from the lockfile ("pnpm 9 or 10" for
+  `lockfileVersion: '9.0'`) unless Corepack is on. The project variable
+  `ENABLE_EXPERIMENTAL_COREPACK=1` (Production and Preview) makes it run
+  the `packageManager` version (Vercel docs, read 2026-12-23; Vercel
+  calls Corepack experimental). Node.js stopped bundling Corepack from
+  version 25, so keep the Vercel Node.js version at 24.x or lower, and
+  read the build log ("pnpm 12.28.0") after any Node.js change.
+- `pnpm-workspace.yaml` holds the pnpm settings: `minimumReleaseAge:
+  20160` (14 days, the owner's release-age rule, enforced on every
+  install) and `allowBuilds` (every dependency with an install script is
+  listed after review; pnpm fails the install on an unlisted one).
+  `msw` and `unrs-resolver` are dev-only and set to `false`.
 - `dependencies` hold what runs in production; CLIs and build-only
-  packages go in `devDependencies`, so `npm audit --omit=dev` measures
-  what ships. (`shadcn`, the CLI, is a devDependency.)
+  packages go in `devDependencies`, so `pnpm audit --prod` measures what
+  ships. (`shadcn`, the CLI, is a devDependency.) pnpm installs
+  optional peers, so it also counts `styled-jsx`'s Babel as production
+  (`security.md` A06).
 - `next`, `eslint-config-next` and `zod` are pinned to exact versions;
   upgrade them deliberately (release-age rule), never through a caret.
 
@@ -139,7 +157,10 @@ All pages exist in both locales: French at the path shown, English under
   CSP come from `headers()` in `next.config.ts` (`context/security.md`,
   A05).
 - Environment variables live in the Vercel project settings (owner's
-  account), never in the repository.
+  account), never in the repository. Besides the Resend ones,
+  `ENABLE_EXPERIMENTAL_COREPACK=1` (see Package Management).
+- Firewall: one WAF rate-limit rule on the contact server action
+  (`security.md` A04), set in the Vercel dashboard.
 
 ## Invariants
 

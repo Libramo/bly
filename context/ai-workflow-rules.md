@@ -29,7 +29,7 @@ not here.
 - `/end-session`: brings every context file in line with the code, runs
   the checks, commits and pushes (the owner approves each git command; a
   push to `main` deploys), and leaves a "where we left off" note in
-  `progress-tracker.md`. First pass: `npm run context:check`. A short
+  `progress-tracker.md`. First pass: `pnpm context:check`. A short
   path (tracker, drift check, em dash check, commit) applies when only
   docs or agent files changed; the full path when app code, dependencies
   or config changed. Business work outside the repo (client quotations)
@@ -95,7 +95,7 @@ build, a look in the browser), the scope is too broad.
 1. The unit works end to end within its scope.
 2. No invariant in `architecture.md` was violated.
 3. `progress-tracker.md` reflects the work.
-4. `npm run lint` and `npm run build` pass.
-5. `npm run context:check` prints "no drift found".
+4. `pnpm lint` and `pnpm build` pass.
+5. `pnpm context:check` prints "no drift found".
 6. `security.md` is updated if the unit touched the contact form, data,
    logging, dependencies or headers.

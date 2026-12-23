@@ -10,10 +10,10 @@ card, event flyer) built from the same brand tokens, outside the app.
 
 ## Rules (always apply, set by the project owner)
 
-- Never start or stop dev servers (`npm run dev`, `next dev`), Docker
+- Never start or stop dev servers (`pnpm dev`, `next dev`), Docker
   containers or SSH tunnels. The owner runs them; give them the exact
   commands and the steps to verify a change.
-- The agent runs installs itself (`npm install`, `npx …`), one command per
+- The agent runs installs itself (`pnpm add`, `pnpm dlx …`), one command per
   approval prompt, after saying what it installs and why. Before: check
   the version exists and its release age (a release under two weeks old:
   pin the previous one), and prefer exact or scoped changes. After: review
@@ -29,10 +29,14 @@ card, event flyer) built from the same brand tokens, outside the app.
   prompt.
 - Never add a `Co-Authored-By` or any AI attribution line to commits or PR
   descriptions.
-- Package manager: npm for now (`package-lock.json`). The owner's standard
-  is pnpm with a pinned `packageManager`; the switch is tracked in
-  `context/progress-tracker.md` (Next Up). Until it happens, never mix
-  lockfiles.
+- Package manager: pnpm only, pinned in `package.json` (`packageManager`)
+  and run on Vercel through Corepack (`ENABLE_EXPERIMENTAL_COREPACK=1`).
+  `pnpm-lock.yaml` is the only lockfile: never run `npm install` or
+  `npx` here (they would add `package-lock.json` or bypass the lock). pnpm
+  settings live in `pnpm-workspace.yaml`: `minimumReleaseAge` enforces the
+  two-week rule on every install, and a dependency with an install script
+  must be reviewed and set in `allowBuilds` (pnpm fails the install
+  otherwise). Upgrade pnpm itself under the same two-week rule.
 - Talk to the owner in English. UI copy: French first (default locale,
   root URLs), English second (`/en`). Every visible string exists in both.
 - Never use the em dash (U+2014) in anything new or edited: UI copy,
@@ -97,5 +101,5 @@ When the task needs it:
 - Update `context/progress-tracker.md` after each meaningful change.
 - If a change makes another context file untrue, update that file before
   continuing.
-- `npm run context:check` catches mechanical drift (paths, routes,
+- `pnpm context:check` catches mechanical drift (paths, routes,
   folders, scripts).

@@ -74,7 +74,7 @@
 
 ## Testing
 
-- No test suite yet. Checks are `npm run lint` and `npm run build`, plus
+- No test suite yet. Checks are `pnpm lint` and `pnpm build`, plus
   the owner's manual check in the browser. Add a runner (Vitest) when
   there is logic worth testing beyond the contact action.
 
@@ -90,6 +90,6 @@
   `i18n.ts`, `utils.ts`).
 - `hooks/`: client hooks (`use-theme-toggle.ts`).
 - `public/`: logos and `work/` screenshots.
-- `scripts/`: `check-context.mjs` (`npm run context:check`).
+- `scripts/`: `check-context.mjs` (`pnpm context:check`).
 - `context/`: the agent's files.
 - `.claude/skills/`: the `/start-session` and `/end-session` skills.

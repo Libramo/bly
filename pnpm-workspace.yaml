@@ -1,0 +1,15 @@
+# pnpm settings (pnpm 11+ reads them here, not from package.json or .npmrc).
+
+# Owner rule: never install a release under two weeks old (in minutes).
+minimumReleaseAge: 20160
+
+# pnpm fails the install on any dependency whose build script is not listed
+# here. Both are dev-only and their scripts are not needed (reviewed
+# 2026-12-23):
+# - msw (via the shadcn CLI): postinstall copies a mock service worker
+#   file; this project has no worker directory.
+# - unrs-resolver (via eslint-config-next): postinstall checks for its
+#   native binding, which pnpm installs as an optional dependency anyway.
+allowBuilds:
+  msw: false
+  unrs-resolver: false

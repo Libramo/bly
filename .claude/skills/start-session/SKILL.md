@@ -37,7 +37,7 @@ At most ~12 lines, in this order:
    unpushed changes, open questions that block the next unit. Skip if
    empty.
 3. **Environment**: dev server up or down. If it is needed and down, say
-   `npm run dev`: do not run it.
+   `pnpm dev`: do not run it.
 4. **Next planned step**: the first item of Next Up, in one line.
 
 Always in English. No tables unless there are 3+ comparable items. No
